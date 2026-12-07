@@ -2,14 +2,18 @@
 """Golden log-mel features from the Python baseline, for internal/speech/features_parity_test.go.
 
 Run with the baseline's interpreter: ../supports/.venv/bin/python scripts/gen_stt_feature_golden.py
+An output folder may be named, to make another platform's goldens without replacing the stored ones.
 The audio is synthetic (tones + seeded noise), so nothing here is a recording of anybody.
 """
+import sys
 from pathlib import Path
 
 import numpy as np
 from faster_whisper.feature_extractor import FeatureExtractor
 
 out = Path(__file__).resolve().parent.parent / "internal" / "speech" / "testdata" / "features"
+if len(sys.argv) > 1:
+    out = Path(sys.argv[1])
 out.mkdir(parents=True, exist_ok=True)
 rng = np.random.RandomState(20261207)
 t = np.arange(int(16000 * 1.3) + 37) / 16000.0

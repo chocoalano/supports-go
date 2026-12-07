@@ -12,6 +12,11 @@ proses: `fsa --role face|speech|ocr`.
 
 Saat ini hanya layanan **Face** yang dipaketkan untuk Windows.
 
+## Paket Linux (Ubuntu 24.04 x86_64)
+
+Artefak **fsa-linux-x64** dari job **package (Ubuntu - face, speech, OCR)** berisi ketiga layanan.
+Ikuti `BACA-DULU.md` di dalamnya. Model diunduh terpisah dengan `get-models.sh`.
+
 ## Membangun dan menguji
 
 ```bash

@@ -31,10 +31,10 @@ jobs:
       - run: ./scripts/ci/run.sh vet go vet ./...
       - run: ./scripts/ci/run.sh test go test -race -count=1 ./...
 
-  face-linux:
-    name: face (Ubuntu, OpenCV 4.14)
+  linux:
+    name: package (Ubuntu - face, speech, OCR)
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -44,8 +44,9 @@ jobs:
           go-version-file: go.mod
       - run: |
           sudo apt-get update
-          sudo apt-get install -y ninja-build libavcodec-dev libavformat-dev libavutil-dev libswscale-dev
-      # Saved right after the build, so that a later failing step does not cost the next run the build.
+          sudo apt-get install -y ninja-build nasm nlohmann-json3-dev zlib1g-dev libmp3lame-dev tesseract-ocr \
+            libavcodec-dev libavformat-dev libavutil-dev libswscale-dev
+      # Each is saved right after it is made, so that a later failing step does not cost the next run.
       - id: opencv
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
@@ -58,14 +59,60 @@ jobs:
         with:
           path: .opencv
           key: ${{ steps.opencv.outputs.cache-primary-key }}
-      - run: ./scripts/ci/run.sh models ./scripts/ci/get_models.sh
-      - name: vet and test with the face engine
-        run: |
-          . scripts/ci/opencv_env.sh "$PWD/.opencv"
-          ./scripts/ci/run.sh vet go vet -tags "$FSA_GO_TAGS" ./...
-          # Not internal/fields: its end-to-end test needs the OCR helpers, which are not built here
-          # yet. The package's other tests run in the job without native libraries.
-          ./scripts/ci/run.sh test go test -tags "$FSA_GO_TAGS" -count=1 $(go list ./... | grep -v '/internal/fields$')
+      - id: ffmpeg
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .ffmpeg
+          key: ffmpeg-ubuntu-24.04-${{ hashFiles('scripts/ci/build_ffmpeg.sh', 'scripts/ci/linux_sdks.sha256') }}
+      - if: steps.ffmpeg.outputs.cache-hit != 'true'
+        run: ./scripts/ci/run.sh ffmpeg ./scripts/ci/build_ffmpeg.sh "$PWD/.ffmpeg"
+      - if: steps.ffmpeg.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .ffmpeg
+          key: ${{ steps.ffmpeg.outputs.cache-primary-key }}
+      - id: sdks
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .sdks
+          key: sdks-linux-${{ hashFiles('scripts/ci/get_linux_sdks.sh', 'scripts/ci/linux_sdks.sha256') }}
+      - if: steps.sdks.outputs.cache-hit != 'true'
+        run: ./scripts/ci/run.sh sdks ./scripts/ci/get_linux_sdks.sh "$PWD/.sdks"
+      - if: steps.sdks.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .sdks
+          key: ${{ steps.sdks.outputs.cache-primary-key }}
+      - id: models
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: models
+          key: models-${{ hashFiles('packaging/linux/models.sha256') }}
+      - if: steps.models.outputs.cache-hit != 'true'
+        run: ./scripts/ci/run.sh models env FSA_MODELS_DIR="$PWD/models" ./packaging/linux/get-models.sh
+      - if: steps.models.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: models
+          key: ${{ steps.models.outputs.cache-primary-key }}
+      - name: build the helpers
+        run: FSA_SDKS="$PWD/.sdks" ./scripts/ci/run.sh helpers ./scripts/ci/build_helpers_linux.sh all
+      - name: build and package
+        run: ./scripts/ci/run.sh package ./scripts/ci/package_linux.sh "$PWD/.opencv" "$PWD/.ffmpeg" "$PWD/.sdks" "$PWD/dist"
+      - name: smoke test on a bare Ubuntu
+        run: >-
+          ./scripts/ci/run.sh smoke docker run --rm
+          -v "$PWD/dist:/dist:ro" -v "$PWD/models:/cache:ro" -v "$PWD/scripts/ci:/ci:ro"
+          ubuntu:24.04 bash /ci/smoke_linux.sh /dist/fsa-linux-x64.tar.gz /cache
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: fsa-linux-x64
+          path: dist/fsa-linux-x64.tar.gz
+          compression-level: 0
+          retention-days: 14
+          if-no-files-found: error
+      - name: compare with the Python libraries and test with the native engines
+        run: ./scripts/ci/test_linux_native.sh "$PWD/.opencv" "$PWD/.ffmpeg" "$PWD/.sdks" "$PWD/dist/fsa-linux-x64"
 
   windows:
     name: face package (Windows)

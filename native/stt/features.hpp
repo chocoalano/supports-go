@@ -19,6 +19,16 @@
 #include <cstdint>
 #include <vector>
 
+#ifdef FSA_NUMPY_OPENBLAS
+// On Linux NumPy's BLAS is the OpenBLAS inside its wheel (64-bit indices, prefixed names).
+extern "C" {
+void scipy_cblas_sgemv64_(int order, int trans, int64_t m, int64_t n, float alpha, const float* a, int64_t lda,
+                          const float* x, int64_t incx, float beta, float* y, int64_t incy);
+void scipy_cblas_sgemm64_(int order, int trans_a, int trans_b, int64_t m, int64_t n, int64_t k, float alpha,
+                          const float* a, int64_t lda, const float* b, int64_t ldb, float beta, float* c, int64_t ldc);
+}
+#endif
+
 namespace fsa {
 
 constexpr int kSampleRate = 16000;
@@ -120,6 +130,15 @@ class FeatureExtractor {
     } else {
       cblas_sgemm(CblasRowMajor, CblasNoTrans, CblasTrans, kNMels, int(used), n_bins, 1.f, filters_.data(), n_bins,
                   mag.data(), n_bins, 0.f, out.data(), int(used));
+    }
+#elif defined(FSA_NUMPY_OPENBLAS)
+    constexpr int row_major = 101, no_trans = 111, trans = 112;  // the CBLAS enum values
+    if (used == 1) {
+      scipy_cblas_sgemv64_(row_major, no_trans, kNMels, n_bins, 1.f, filters_.data(), n_bins, mag.data(), 1, 0.f,
+                           out.data(), 1);
+    } else {
+      scipy_cblas_sgemm64_(row_major, no_trans, trans, kNMels, used, n_bins, 1.f, filters_.data(), n_bins, mag.data(),
+                           n_bins, 0.f, out.data(), used);
     }
 #else
     // Not certified against the baseline: there NumPy uses another BLAS.

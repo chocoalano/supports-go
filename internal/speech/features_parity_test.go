@@ -19,7 +19,12 @@ import (
 // Whisper model turns differences of 1e-6 into different words (measured, see
 // docs/reports/SPEECH_DIFFERENTIAL.md), so there is no tolerance to give here.
 func TestSTTFeaturesMatchPythonBaseline(t *testing.T) {
-	if runtime.GOOS != "darwin" || runtime.GOARCH != "arm64" {
+	// The stored golden features come from the darwin/arm64 baseline. Another platform is checked
+	// against its own: gen_stt_feature_golden.py there, and the flags that link NumPy's BLAS.
+	dir, link := "testdata/features", []string{"-framework", "Accelerate"}
+	if other := os.Getenv("FSA_FEATURES_GOLDEN_DIR"); other != "" {
+		dir, link = other, strings.Fields(os.Getenv("FSA_FEATURES_BUILD_FLAGS"))
+	} else if runtime.GOOS != "darwin" || runtime.GOARCH != "arm64" {
 		t.Skipf("golden features come from the darwin/arm64 baseline; not certified on %s/%s", runtime.GOOS, runtime.GOARCH)
 	}
 	cxx, err := exec.LookPath("c++")
@@ -27,18 +32,19 @@ func TestSTTFeaturesMatchPythonBaseline(t *testing.T) {
 		t.Skip("no C++ compiler")
 	}
 	bin := filepath.Join(t.TempDir(), "features_dump")
-	build := exec.Command(cxx, "-std=c++17", "-O2", "-I../../native/stt", "../../native/stt/features_dump.cpp", "-framework", "Accelerate", "-o", bin)
+	args := []string{"-std=c++17", "-O2", "-I../../native/stt", "../../native/stt/features_dump.cpp", "-o", bin}
+	build := exec.Command(cxx, append(args, link...)...)
 	if out, err := build.CombinedOutput(); err != nil {
 		t.Fatalf("compile: %v\n%s", err, out)
 	}
 	for _, name := range []string{"speechlike", "short"} {
 		t.Run(name, func(t *testing.T) {
-			golden, err := os.ReadFile(filepath.Join("testdata/features", name+".mel.f32"))
+			golden, err := os.ReadFile(filepath.Join(dir, name+".mel.f32"))
 			if err != nil {
 				t.Fatal(err)
 			}
 			got := filepath.Join(t.TempDir(), "mel.f32")
-			if out, err := exec.Command(bin, filepath.Join("testdata/features", name+".audio.f32"), got).CombinedOutput(); err != nil {
+			if out, err := exec.Command(bin, filepath.Join(dir, name+".audio.f32"), got).CombinedOutput(); err != nil {
 				t.Fatalf("features_dump: %v\n%s", err, out)
 			}
 			have, err := os.ReadFile(got)
@@ -63,7 +69,7 @@ func TestSTTFeaturesMatchPythonBaseline(t *testing.T) {
 			t.Fatalf("%d of %d values differ from the baseline, worst |delta| %g", differing, len(have)/4, worst)
 		})
 	}
-	t.Run("long", func(t *testing.T) { checkLongFeatures(t, bin) })
+	t.Run("long", func(t *testing.T) { checkLongFeatures(t, bin, dir) })
 }
 
 // lcgAudio is gen_stt_feature_golden.py's integer-only signal: long enough to reach the
@@ -93,8 +99,8 @@ func lcgAudio(n int) []byte {
 	return out
 }
 
-func checkLongFeatures(t *testing.T, bin string) {
-	raw, err := os.ReadFile("testdata/features/lcg.sha256")
+func checkLongFeatures(t *testing.T, bin, golden string) {
+	raw, err := os.ReadFile(filepath.Join(golden, "lcg.sha256"))
 	if err != nil {
 		t.Fatal(err)
 	}

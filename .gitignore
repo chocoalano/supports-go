@@ -19,3 +19,5 @@ __pycache__/
 # CI build outputs
 /.opencv/
 /dist/
+/.sdks/
+/.ffmpeg/
