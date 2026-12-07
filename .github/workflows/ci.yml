@@ -12,7 +12,9 @@ permissions:
 
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  # A new run supersedes the one in progress; a re-run of an older commit waits instead,
+  # so it cannot cancel the build of the newest code.
+  cancel-in-progress: ${{ github.run_attempt == 1 }}
 
 jobs:
   test:
