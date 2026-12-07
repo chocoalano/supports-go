@@ -1,0 +1,17 @@
+bin/
+models/
+*.test
+__pycache__/
+
+# Secrets: only the example is published.
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Kept on the maintainer's machine, never published: internal reports, security review and
+# evidence, server configuration, and the local code index.
+/docs/
+/deploy/
+/.codebase-memory/

@@ -1,0 +1,1065 @@
+{
+  "components": {
+    "schemas": {
+      "ErrorBody": {
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "details": {
+            "additionalProperties": true,
+            "title": "Details",
+            "type": "object"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ],
+        "title": "ErrorBody",
+        "type": "object"
+      },
+      "ErrorResponse": {
+        "properties": {
+          "error": {
+            "$ref": "#/components/schemas/ErrorBody"
+          }
+        },
+        "required": [
+          "error"
+        ],
+        "title": "ErrorResponse",
+        "type": "object"
+      },
+      "FeatureReadiness": {
+        "properties": {
+          "enabled": {
+            "title": "Enabled",
+            "type": "boolean"
+          },
+          "ready": {
+            "title": "Ready",
+            "type": "boolean"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null when ready. Otherwise a code: `disabled`, `engine_not_installed`, `device_unavailable`, `model_not_provisioned`, `model_not_verified`, `engine_failed_to_load`, `voice_not_configured`. Never a path or a library's message: this endpoint needs no key.",
+            "title": "Reason"
+          }
+        },
+        "required": [
+          "enabled",
+          "ready"
+        ],
+        "title": "FeatureReadiness",
+        "type": "object"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "title": "Detail",
+            "type": "array"
+          }
+        },
+        "title": "HTTPValidationError",
+        "type": "object"
+      },
+      "HealthResponse": {
+        "properties": {
+          "model": {
+            "title": "Model",
+            "type": "string"
+          },
+          "model_loaded": {
+            "title": "Model Loaded",
+            "type": "boolean"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "version",
+          "model",
+          "model_loaded"
+        ],
+        "title": "HealthResponse",
+        "type": "object"
+      },
+      "PercentRange": {
+        "properties": {
+          "max": {
+            "title": "Max",
+            "type": "integer"
+          },
+          "min": {
+            "title": "Min",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "min",
+          "max"
+        ],
+        "title": "PercentRange",
+        "type": "object"
+      },
+      "SpeechCapabilitiesResponse": {
+        "properties": {
+          "stt": {
+            "$ref": "#/components/schemas/SttCapabilities"
+          },
+          "tts": {
+            "$ref": "#/components/schemas/TtsCapabilities"
+          }
+        },
+        "required": [
+          "stt",
+          "tts"
+        ],
+        "title": "SpeechCapabilitiesResponse",
+        "type": "object"
+      },
+      "SpeechReadiness": {
+        "properties": {
+          "status": {
+            "description": "`ready` when at least one feature is enabled and every enabled feature could serve a request now; otherwise `not_ready`, with a 503.",
+            "title": "Status",
+            "type": "string"
+          },
+          "stt": {
+            "$ref": "#/components/schemas/FeatureReadiness"
+          },
+          "tts": {
+            "$ref": "#/components/schemas/FeatureReadiness"
+          }
+        },
+        "required": [
+          "status",
+          "stt",
+          "tts"
+        ],
+        "title": "SpeechReadiness",
+        "type": "object"
+      },
+      "SttCapabilities": {
+        "properties": {
+          "allowed_content_types": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Allowed Content Types",
+            "type": "array"
+          },
+          "allowed_languages": {
+            "description": "Empty means any language.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Allowed Languages",
+            "type": "array"
+          },
+          "default_language": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Default Language"
+          },
+          "enabled": {
+            "title": "Enabled",
+            "type": "boolean"
+          },
+          "max_audio_bytes": {
+            "title": "Max Audio Bytes",
+            "type": "integer"
+          },
+          "max_audio_seconds": {
+            "title": "Max Audio Seconds",
+            "type": "number"
+          },
+          "model": {
+            "description": "For operators, like `provider`.",
+            "title": "Model",
+            "type": "string"
+          },
+          "provider": {
+            "description": "For operators. Clients must not branch on it: it changes when the engine does, and the contract does not.",
+            "title": "Provider",
+            "type": "string"
+          },
+          "supported_containers": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Supported Containers",
+            "type": "array"
+          }
+        },
+        "required": [
+          "enabled",
+          "provider",
+          "model",
+          "supported_containers",
+          "allowed_content_types",
+          "max_audio_bytes",
+          "max_audio_seconds",
+          "default_language",
+          "allowed_languages"
+        ],
+        "title": "SttCapabilities",
+        "type": "object"
+      },
+      "SynthesizeRequest": {
+        "additionalProperties": false,
+        "description": "The whole contract. The response is always MP3: there is no `format`.",
+        "properties": {
+          "rate": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Speaking rate: a sign, 1-3 digits and `%`, from -100% to +100%.",
+            "examples": [
+              "+0%",
+              "-10%"
+            ],
+            "title": "Rate"
+          },
+          "text": {
+            "description": "What to say. Leading and trailing whitespace is ignored.",
+            "title": "Text",
+            "type": "string"
+          },
+          "voice": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "A voice `id` from /speech/voices. Omitted or blank: the default voice.",
+            "title": "Voice"
+          },
+          "volume": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Volume: a sign, 1-3 digits and `%`, from -100% to +100%.",
+            "examples": [
+              "+0%",
+              "+20%"
+            ],
+            "title": "Volume"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "title": "SynthesizeRequest",
+        "type": "object"
+      },
+      "TranscribeForm": {
+        "additionalProperties": false,
+        "properties": {
+          "audio": {
+            "contentMediaType": "application/octet-stream",
+            "description": "The recording. wav, mp3, aac, m4a/mp4, ogg/opus, flac or webm. What it is is decided by decoding it - not by its file name, and not by the Content-Type sent with it.",
+            "title": "Audio",
+            "type": "string"
+          },
+          "include_segments": {
+            "default": false,
+            "description": "Return timed segments alongside the full text.",
+            "title": "Include Segments",
+            "type": "boolean"
+          },
+          "language": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "ISO 639 code such as `id`. Omit it to use the configured default, or to let the engine detect the language when there is none.",
+            "title": "Language"
+          }
+        },
+        "required": [
+          "audio"
+        ],
+        "title": "TranscribeForm",
+        "type": "object"
+      },
+      "TranscriptSegmentReport": {
+        "properties": {
+          "end": {
+            "title": "End",
+            "type": "number"
+          },
+          "start": {
+            "description": "Seconds from the start of the audio.",
+            "title": "Start",
+            "type": "number"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "start",
+          "end",
+          "text"
+        ],
+        "title": "TranscriptSegmentReport",
+        "type": "object"
+      },
+      "TranscriptionResponse": {
+        "properties": {
+          "duration_seconds": {
+            "description": "Length of the audio, measured by decoding it.",
+            "title": "Duration Seconds",
+            "type": "number"
+          },
+          "language": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The language transcribed - requested, or detected.",
+            "title": "Language"
+          },
+          "language_probability": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Confidence of the detection, 0..1. Null when the language was given.",
+            "title": "Language Probability"
+          },
+          "processing_ms": {
+            "title": "Processing Ms",
+            "type": "integer"
+          },
+          "segments": {
+            "description": "Empty unless `include_segments` was set.",
+            "items": {
+              "$ref": "#/components/schemas/TranscriptSegmentReport"
+            },
+            "title": "Segments",
+            "type": "array"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text",
+          "duration_seconds",
+          "processing_ms"
+        ],
+        "title": "TranscriptionResponse",
+        "type": "object"
+      },
+      "TtsCapabilities": {
+        "properties": {
+          "default_voice": {
+            "title": "Default Voice",
+            "type": "string"
+          },
+          "enabled": {
+            "title": "Enabled",
+            "type": "boolean"
+          },
+          "max_text_chars": {
+            "title": "Max Text Chars",
+            "type": "integer"
+          },
+          "media_type": {
+            "description": "Always `audio/mpeg`.",
+            "title": "Media Type",
+            "type": "string"
+          },
+          "provider": {
+            "description": "For operators. Clients must not branch on it: it changes when the engine does, and the contract does not.",
+            "title": "Provider",
+            "type": "string"
+          },
+          "rate": {
+            "$ref": "#/components/schemas/PercentRange"
+          },
+          "timeout_seconds": {
+            "title": "Timeout Seconds",
+            "type": "number"
+          },
+          "voices": {
+            "description": "Voice ids; /speech/voices describes them.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Voices",
+            "type": "array"
+          },
+          "volume": {
+            "$ref": "#/components/schemas/PercentRange"
+          }
+        },
+        "required": [
+          "enabled",
+          "provider",
+          "media_type",
+          "default_voice",
+          "voices",
+          "max_text_chars",
+          "rate",
+          "volume",
+          "timeout_seconds"
+        ],
+        "title": "TtsCapabilities",
+        "type": "object"
+      },
+      "ValidationError": {
+        "properties": {
+          "ctx": {
+            "title": "Context",
+            "type": "object"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "title": "Location",
+            "type": "array"
+          },
+          "msg": {
+            "title": "Message",
+            "type": "string"
+          },
+          "type": {
+            "title": "Error Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError",
+        "type": "object"
+      },
+      "VoiceReport": {
+        "properties": {
+          "gender": {
+            "description": "`male`, `female` or `neutral`.",
+            "title": "Gender",
+            "type": "string"
+          },
+          "id": {
+            "description": "Send this as `voice`. Stable across provider changes.",
+            "title": "Id",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "language": {
+            "description": "BCP 47 tag, e.g. `id-ID`.",
+            "title": "Language",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "language",
+          "gender"
+        ],
+        "title": "VoiceReport",
+        "type": "object"
+      },
+      "VoicesResponse": {
+        "properties": {
+          "default_voice": {
+            "description": "The `id` used when a request names none.",
+            "title": "Default Voice",
+            "type": "string"
+          },
+          "voices": {
+            "items": {
+              "$ref": "#/components/schemas/VoiceReport"
+            },
+            "title": "Voices",
+            "type": "array"
+          }
+        },
+        "required": [
+          "default_voice",
+          "voices"
+        ],
+        "title": "VoicesResponse",
+        "type": "object"
+      }
+    }
+  },
+  "info": {
+    "description": "Speech: `/speech/transcribe` turns a recording into text and `/speech/synthesize` turns text into MP3. Voices are this service's own aliases, listed by `/speech/voices`; no provider's identifiers are part of the contract. Nothing is persisted.",
+    "title": "Face Similarity API",
+    "version": "0.1.0"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/api/v1/health": {
+      "get": {
+        "operationId": "health_api_v1_health_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Service health",
+        "tags": [
+          "health"
+        ]
+      }
+    },
+    "/api/v1/speech/capabilities": {
+      "get": {
+        "description": "Answered from settings alone: no model is loaded and no provider is contacted.",
+        "operationId": "capabilities_api_v1_speech_capabilities_get",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Tenant",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Tenant"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-API-Key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Api-Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SpeechCapabilitiesResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Missing or unrecognised API key"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too many requests for this key"
+          }
+        },
+        "summary": "What this service accepts and returns",
+        "tags": [
+          "speech"
+        ]
+      }
+    },
+    "/api/v1/speech/ready": {
+      "get": {
+        "description": "Open, like `/health`: a probe has no key. Ready or why not, per feature - a code,\nnever a path, a model name or a library's message.\n\nAnswered from configuration and the filesystem: no model is loaded, no file's contents\nare read, no provider is contacted. A plain `def`, so the framework runs it on a worker\nthread - what an engine looks at is the disk, and the event loop does not wait for that.",
+        "operationId": "ready_api_v1_speech_ready_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SpeechReadiness"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SpeechReadiness"
+                }
+              }
+            },
+            "description": "Not ready, and why"
+          }
+        },
+        "summary": "Whether speech could be served right now",
+        "tags": [
+          "speech"
+        ]
+      }
+    },
+    "/api/v1/speech/synthesize": {
+      "post": {
+        "description": "The whole MP3 is in hand before the 200 is sent: a failure is always a JSON error.",
+        "operationId": "synthesize_api_v1_speech_synthesize_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Tenant",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Tenant"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-API-Key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Api-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SynthesizeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "audio/mpeg": {}
+            },
+            "description": "The speech, as MP3."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Missing or unrecognised API key"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Text too long"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid text, rate, volume or voice"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too many requests for this key"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The speech provider failed"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Text-to-speech disabled or unavailable"
+          },
+          "504": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The speech provider timed out"
+          }
+        },
+        "summary": "Speak a text, as MP3",
+        "tags": [
+          "speech"
+        ]
+      }
+    },
+    "/api/v1/speech/transcribe": {
+      "post": {
+        "description": "Synchronous and bounded: the audio's length is capped, not the caller's patience.\n\nMeasured and logged by the service, one event per request whatever its outcome.",
+        "operationId": "transcribe_api_v1_speech_transcribe_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Tenant",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Tenant"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-API-Key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Api-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/TranscribeForm"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TranscriptionResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Missing or unrecognised API key"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Upload too large"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Declared Content-Type not accepted"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not audio, no audio stream, too long, or language not supported"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too many requests for this key"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Speech-to-text disabled or unavailable"
+          }
+        },
+        "summary": "Transcribe a recording to text",
+        "tags": [
+          "speech"
+        ]
+      }
+    },
+    "/api/v1/speech/voices": {
+      "get": {
+        "description": "Configuration, not discovery: no provider is asked, so this cannot fail on one.\n\nOnly the approved aliases are listed, and only what a caller needs of them.",
+        "operationId": "voices_api_v1_speech_voices_get",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Tenant",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Tenant"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-API-Key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Api-Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VoicesResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Missing or unrecognised API key"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too many requests for this key"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Text-to-speech disabled"
+          }
+        },
+        "summary": "The voices a caller may ask for",
+        "tags": [
+          "speech"
+        ]
+      }
+    }
+  }
+}

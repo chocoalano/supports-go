@@ -1,0 +1,1764 @@
+{
+  "components": {
+    "schemas": {
+      "ActionResult": {
+        "properties": {
+          "action": {
+            "title": "Action",
+            "type": "string"
+          },
+          "baseline": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The person's own neutral value for that metric.",
+            "title": "Baseline"
+          },
+          "detected_at_seconds": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Where in the clip the action was observed.",
+            "title": "Detected At Seconds"
+          },
+          "frame_index": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Frame Index"
+          },
+          "instruction": {
+            "title": "Instruction",
+            "type": "string"
+          },
+          "measured": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Most extreme value seen for this action's metric.",
+            "title": "Measured"
+          },
+          "performed": {
+            "title": "Performed",
+            "type": "boolean"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why it failed: not_detected, not_enough_frames, landmarks_unavailable.",
+            "title": "Reason"
+          }
+        },
+        "required": [
+          "action",
+          "instruction",
+          "performed"
+        ],
+        "title": "ActionResult",
+        "type": "object"
+      },
+      "Body_verify_face_api_v1_face_verify_post": {
+        "properties": {
+          "challenge_token": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Token from /liveness/challenge. When present, the same clip is also checked for the challenge actions and `passed` requires both.",
+            "title": "Challenge Token"
+          },
+          "images": {
+            "description": "Reference photos of one person (5 by default).",
+            "items": {
+              "contentMediaType": "application/octet-stream",
+              "type": "string"
+            },
+            "title": "Images",
+            "type": "array"
+          },
+          "include_best_frame": {
+            "default": false,
+            "description": "Return the frame the score was measured on, as base64 JPEG, on `video.best_frame.image_base64`. A caller keeping a picture beside an attendance record wants that frame rather than one its own client chose.",
+            "title": "Include Best Frame",
+            "type": "boolean"
+          },
+          "match_threshold": {
+            "anyOf": [
+              {
+                "maximum": 1.0,
+                "minimum": -1.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Override the configured similarity threshold for this request. One deployment answers for several workspaces, whose cameras and lighting are not alike.",
+            "title": "Match Threshold"
+          },
+          "min_match_ratio": {
+            "anyOf": [
+              {
+                "maximum": 1.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Override the share of face-bearing frames that must match.",
+            "title": "Min Match Ratio"
+          },
+          "video": {
+            "contentMediaType": "application/octet-stream",
+            "description": "Recorded clip of the person to check.",
+            "title": "Video",
+            "type": "string"
+          }
+        },
+        "required": [
+          "images",
+          "video"
+        ],
+        "title": "Body_verify_face_api_v1_face_verify_post",
+        "type": "object"
+      },
+      "Body_verify_face_image_api_v1_face_verify_image_post": {
+        "properties": {
+          "image": {
+            "contentMediaType": "application/octet-stream",
+            "description": "The captured photo of the person to check.",
+            "title": "Image",
+            "type": "string"
+          },
+          "images": {
+            "description": "Reference photos of one person (5 by default).",
+            "items": {
+              "contentMediaType": "application/octet-stream",
+              "type": "string"
+            },
+            "title": "Images",
+            "type": "array"
+          },
+          "include_capture": {
+            "default": false,
+            "description": "Return the capture the score was measured on, as base64 JPEG, on `capture.image_base64`. A caller filing a picture beside an attendance record wants the one that was actually compared, downscaled by this service, rather than the full-size upload it sent.",
+            "title": "Include Capture",
+            "type": "boolean"
+          },
+          "match_threshold": {
+            "anyOf": [
+              {
+                "maximum": 1.0,
+                "minimum": -1.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Override the configured similarity threshold for this request.",
+            "title": "Match Threshold"
+          }
+        },
+        "required": [
+          "images",
+          "image"
+        ],
+        "title": "Body_verify_face_image_api_v1_face_verify_image_post",
+        "type": "object"
+      },
+      "Body_verify_liveness_api_v1_liveness_verify_post": {
+        "properties": {
+          "token": {
+            "description": "Token returned by /liveness/challenge.",
+            "title": "Token",
+            "type": "string"
+          },
+          "video": {
+            "contentMediaType": "application/octet-stream",
+            "description": "Recording of the person doing the actions.",
+            "title": "Video",
+            "type": "string"
+          }
+        },
+        "required": [
+          "token",
+          "video"
+        ],
+        "title": "Body_verify_liveness_api_v1_liveness_verify_post",
+        "type": "object"
+      },
+      "BoundingBox": {
+        "properties": {
+          "height": {
+            "title": "Height",
+            "type": "integer"
+          },
+          "width": {
+            "title": "Width",
+            "type": "integer"
+          },
+          "x": {
+            "title": "X",
+            "type": "integer"
+          },
+          "y": {
+            "title": "Y",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "x",
+          "y",
+          "width",
+          "height"
+        ],
+        "title": "BoundingBox",
+        "type": "object"
+      },
+      "CaptureReport": {
+        "description": "What was found in the one still that was sent to be checked.",
+        "properties": {
+          "bbox": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BoundingBox"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "best_reference_index": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Best Reference Index"
+          },
+          "detection_score": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Detection Score"
+          },
+          "face_detected": {
+            "title": "Face Detected",
+            "type": "boolean"
+          },
+          "face_pixels": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Shortest side of the face box, in pixels. A small number is why a genuine person can score badly: they stood too far back.",
+            "title": "Face Pixels"
+          },
+          "faces_found": {
+            "default": 0,
+            "description": "How many faces the detector found in the capture.",
+            "title": "Faces Found",
+            "type": "integer"
+          },
+          "image_base64": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The capture itself, JPEG, base64 \u2014 returned only when `include_capture` was requested, so the caller files the picture the score was measured on rather than one it kept separately.",
+            "title": "Image Base64"
+          },
+          "matched": {
+            "default": false,
+            "title": "Matched",
+            "type": "boolean"
+          },
+          "matched_references": {
+            "default": 0,
+            "description": "How many reference photos this capture cleared individually.",
+            "title": "Matched References",
+            "type": "integer"
+          },
+          "similarity": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Best cosine similarity against any reference photo.",
+            "title": "Similarity"
+          }
+        },
+        "required": [
+          "face_detected"
+        ],
+        "title": "CaptureReport",
+        "type": "object"
+      },
+      "ChallengeAction": {
+        "properties": {
+          "action": {
+            "description": "Machine-readable action code, e.g. `turn_left`.",
+            "title": "Action",
+            "type": "string"
+          },
+          "instruction": {
+            "description": "Sentence to show the person, in order.",
+            "title": "Instruction",
+            "type": "string"
+          }
+        },
+        "required": [
+          "action",
+          "instruction"
+        ],
+        "title": "ChallengeAction",
+        "type": "object"
+      },
+      "ChallengeRequest": {
+        "properties": {
+          "action_count": {
+            "anyOf": [
+              {
+                "maximum": 6.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "How many actions to ask for. Defaults to FSA_CHALLENGE_ACTION_COUNT.",
+            "title": "Action Count"
+          }
+        },
+        "title": "ChallengeRequest",
+        "type": "object"
+      },
+      "ChallengeResponse": {
+        "properties": {
+          "actions": {
+            "items": {
+              "$ref": "#/components/schemas/ChallengeAction"
+            },
+            "title": "Actions",
+            "type": "array"
+          },
+          "challenge_id": {
+            "description": "Store this to reject a second use of the same challenge.",
+            "title": "Challenge Id",
+            "type": "string"
+          },
+          "expires_at": {
+            "description": "Unix timestamp after which the token is refused.",
+            "title": "Expires At",
+            "type": "integer"
+          },
+          "issued_at": {
+            "title": "Issued At",
+            "type": "integer"
+          },
+          "token": {
+            "description": "Signed token; send it back with the recording.",
+            "title": "Token",
+            "type": "string"
+          },
+          "ttl_seconds": {
+            "title": "Ttl Seconds",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "challenge_id",
+          "token",
+          "actions",
+          "issued_at",
+          "expires_at",
+          "ttl_seconds"
+        ],
+        "title": "ChallengeResponse",
+        "type": "object"
+      },
+      "Decision": {
+        "enum": [
+          "match",
+          "no_match",
+          "inconclusive"
+        ],
+        "title": "Decision",
+        "type": "string"
+      },
+      "ErrorBody": {
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "details": {
+            "additionalProperties": true,
+            "title": "Details",
+            "type": "object"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ],
+        "title": "ErrorBody",
+        "type": "object"
+      },
+      "ErrorResponse": {
+        "properties": {
+          "error": {
+            "$ref": "#/components/schemas/ErrorBody"
+          }
+        },
+        "required": [
+          "error"
+        ],
+        "title": "ErrorResponse",
+        "type": "object"
+      },
+      "FrameReport": {
+        "properties": {
+          "bbox": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BoundingBox"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "best_reference_index": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Best Reference Index"
+          },
+          "detection_score": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Detection Score"
+          },
+          "face_detected": {
+            "title": "Face Detected",
+            "type": "boolean"
+          },
+          "frame_index": {
+            "description": "Frame number inside the decoded video.",
+            "title": "Frame Index",
+            "type": "integer"
+          },
+          "image_base64": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The frame itself, JPEG, base64. Present only on `best_frame`, and only when `include_best_frame` was requested: it is the picture the score was actually measured on, which is the one worth filing beside an attendance record.",
+            "title": "Image Base64"
+          },
+          "matched": {
+            "default": false,
+            "title": "Matched",
+            "type": "boolean"
+          },
+          "similarity": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Best cosine similarity against any reference photo.",
+            "title": "Similarity"
+          },
+          "timestamp_seconds": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Timestamp Seconds"
+          }
+        },
+        "required": [
+          "frame_index",
+          "face_detected"
+        ],
+        "title": "FrameReport",
+        "type": "object"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "title": "Detail",
+            "type": "array"
+          }
+        },
+        "title": "HTTPValidationError",
+        "type": "object"
+      },
+      "HealthResponse": {
+        "properties": {
+          "model": {
+            "title": "Model",
+            "type": "string"
+          },
+          "model_loaded": {
+            "title": "Model Loaded",
+            "type": "boolean"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "version",
+          "model",
+          "model_loaded"
+        ],
+        "title": "HealthResponse",
+        "type": "object"
+      },
+      "ImageThresholds": {
+        "properties": {
+          "inconclusive_band": {
+            "title": "Inconclusive Band",
+            "type": "number"
+          },
+          "match_threshold": {
+            "title": "Match Threshold",
+            "type": "number"
+          },
+          "min_reference_matches": {
+            "title": "Min Reference Matches",
+            "type": "integer"
+          },
+          "reference_match_threshold": {
+            "description": "Cut-off a single reference photo must clear on its own.",
+            "title": "Reference Match Threshold",
+            "type": "number"
+          },
+          "top_k_references": {
+            "title": "Top K References",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "match_threshold",
+          "reference_match_threshold",
+          "min_reference_matches",
+          "top_k_references",
+          "inconclusive_band"
+        ],
+        "title": "ImageThresholds",
+        "type": "object"
+      },
+      "ImageVerificationResponse": {
+        "description": "The answer for a still.\n\nDeliberately the same field names as `VerificationResponse` wherever the two\nmean the same thing, so a caller reading `passed` / `decision` / `score` does\nnot have to branch on which endpoint answered. What is absent is as\nmeaningful: there is no `liveness` block, because a still cannot carry one and\nthis service will not pretend otherwise. Whoever calls this owns that\nquestion.",
+        "properties": {
+          "capture": {
+            "$ref": "#/components/schemas/CaptureReport"
+          },
+          "confidence": {
+            "description": "0..1 logistic confidence in the returned decision.",
+            "title": "Confidence",
+            "type": "number"
+          },
+          "decision": {
+            "$ref": "#/components/schemas/Decision"
+          },
+          "match": {
+            "description": "True only when the decision is `match`.",
+            "title": "Match",
+            "type": "boolean"
+          },
+          "model": {
+            "title": "Model",
+            "type": "string"
+          },
+          "passed": {
+            "description": "The single field to gate on: the capture matches the reference set. It says nothing about whether the person was alive.",
+            "title": "Passed",
+            "type": "boolean"
+          },
+          "processing_ms": {
+            "title": "Processing Ms",
+            "type": "integer"
+          },
+          "reference": {
+            "$ref": "#/components/schemas/ReferenceReport"
+          },
+          "score": {
+            "description": "Aggregated cosine similarity, -1..1.",
+            "title": "Score",
+            "type": "number"
+          },
+          "score_percent": {
+            "description": "Aggregated score mapped to 0..100.",
+            "title": "Score Percent",
+            "type": "number"
+          },
+          "thresholds": {
+            "$ref": "#/components/schemas/ImageThresholds"
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Warnings",
+            "type": "array"
+          }
+        },
+        "required": [
+          "passed",
+          "match",
+          "decision",
+          "score",
+          "score_percent",
+          "confidence",
+          "thresholds",
+          "reference",
+          "capture",
+          "model",
+          "processing_ms"
+        ],
+        "title": "ImageVerificationResponse",
+        "type": "object"
+      },
+      "LivenessReport": {
+        "properties": {
+          "actions": {
+            "items": {
+              "$ref": "#/components/schemas/ActionResult"
+            },
+            "title": "Actions",
+            "type": "array"
+          },
+          "challenge_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Challenge Id"
+          },
+          "frames_sampled": {
+            "title": "Frames Sampled",
+            "type": "integer"
+          },
+          "frames_with_face": {
+            "title": "Frames With Face",
+            "type": "integer"
+          },
+          "live": {
+            "description": "True when every action was performed, in the order asked.",
+            "title": "Live",
+            "type": "boolean"
+          },
+          "movement_score": {
+            "description": "Spread of head pose across the clip. Near zero means a still image.",
+            "title": "Movement Score",
+            "type": "number"
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Warnings",
+            "type": "array"
+          }
+        },
+        "required": [
+          "live",
+          "actions",
+          "frames_sampled",
+          "frames_with_face",
+          "movement_score"
+        ],
+        "title": "LivenessReport",
+        "type": "object"
+      },
+      "LivenessResponse": {
+        "properties": {
+          "actions": {
+            "items": {
+              "$ref": "#/components/schemas/ActionResult"
+            },
+            "title": "Actions",
+            "type": "array"
+          },
+          "challenge_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Challenge Id"
+          },
+          "frames_sampled": {
+            "title": "Frames Sampled",
+            "type": "integer"
+          },
+          "frames_with_face": {
+            "title": "Frames With Face",
+            "type": "integer"
+          },
+          "live": {
+            "description": "True when every action was performed, in the order asked.",
+            "title": "Live",
+            "type": "boolean"
+          },
+          "movement_score": {
+            "description": "Spread of head pose across the clip. Near zero means a still image.",
+            "title": "Movement Score",
+            "type": "number"
+          },
+          "processing_ms": {
+            "title": "Processing Ms",
+            "type": "integer"
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Warnings",
+            "type": "array"
+          }
+        },
+        "required": [
+          "live",
+          "actions",
+          "frames_sampled",
+          "frames_with_face",
+          "movement_score",
+          "processing_ms"
+        ],
+        "title": "LivenessResponse",
+        "type": "object"
+      },
+      "ReferenceImageReport": {
+        "properties": {
+          "bbox": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BoundingBox"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "best_video_similarity": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Highest cosine similarity found across video frames.",
+            "title": "Best Video Similarity"
+          },
+          "capture_similarity": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Cosine similarity between this reference photo and the single capture. Set by /face/verify-image only - the two video fields above stay null there, because a still has no frames and a field named after one that quietly held a different statistic is worse than an absent field.",
+            "title": "Capture Similarity"
+          },
+          "detection_score": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Detector confidence, 0..1.",
+            "title": "Detection Score"
+          },
+          "face_detected": {
+            "title": "Face Detected",
+            "type": "boolean"
+          },
+          "filename": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Filename"
+          },
+          "index": {
+            "description": "Position of the file in the uploaded `images` list.",
+            "title": "Index",
+            "type": "integer"
+          },
+          "mean_video_similarity": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Mean cosine similarity across face-bearing frames.",
+            "title": "Mean Video Similarity"
+          },
+          "similarity_to_group": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Mean cosine similarity against the other accepted reference photos.",
+            "title": "Similarity To Group"
+          },
+          "skip_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Skip Reason"
+          }
+        },
+        "required": [
+          "index",
+          "face_detected"
+        ],
+        "title": "ReferenceImageReport",
+        "type": "object"
+      },
+      "ReferenceReport": {
+        "properties": {
+          "accepted": {
+            "title": "Accepted",
+            "type": "integer"
+          },
+          "cohesion": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Mean pairwise cosine similarity between the accepted photos. Low values suggest the photos are not all the same person.",
+            "title": "Cohesion"
+          },
+          "consistent": {
+            "description": "True when `cohesion` clears the configured cohesion threshold.",
+            "title": "Consistent",
+            "type": "boolean"
+          },
+          "images": {
+            "items": {
+              "$ref": "#/components/schemas/ReferenceImageReport"
+            },
+            "title": "Images",
+            "type": "array"
+          },
+          "rejected": {
+            "title": "Rejected",
+            "type": "integer"
+          },
+          "submitted": {
+            "title": "Submitted",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "submitted",
+          "accepted",
+          "rejected",
+          "consistent",
+          "images"
+        ],
+        "title": "ReferenceReport",
+        "type": "object"
+      },
+      "Thresholds": {
+        "properties": {
+          "frame_match_threshold": {
+            "title": "Frame Match Threshold",
+            "type": "number"
+          },
+          "inconclusive_band": {
+            "title": "Inconclusive Band",
+            "type": "number"
+          },
+          "match_threshold": {
+            "title": "Match Threshold",
+            "type": "number"
+          },
+          "min_match_ratio": {
+            "title": "Min Match Ratio",
+            "type": "number"
+          }
+        },
+        "required": [
+          "match_threshold",
+          "frame_match_threshold",
+          "min_match_ratio",
+          "inconclusive_band"
+        ],
+        "title": "Thresholds",
+        "type": "object"
+      },
+      "ValidationError": {
+        "properties": {
+          "ctx": {
+            "title": "Context",
+            "type": "object"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "title": "Location",
+            "type": "array"
+          },
+          "msg": {
+            "title": "Message",
+            "type": "string"
+          },
+          "type": {
+            "title": "Error Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError",
+        "type": "object"
+      },
+      "VerificationResponse": {
+        "properties": {
+          "confidence": {
+            "description": "0..1 logistic confidence in the returned decision.",
+            "title": "Confidence",
+            "type": "number"
+          },
+          "decision": {
+            "$ref": "#/components/schemas/Decision"
+          },
+          "liveness": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LivenessReport"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Present only when a challenge token was sent."
+          },
+          "match": {
+            "description": "True only when the decision is `match`.",
+            "title": "Match",
+            "type": "boolean"
+          },
+          "model": {
+            "title": "Model",
+            "type": "string"
+          },
+          "passed": {
+            "description": "The single field to gate on: the faces match AND, when a challenge token was sent, the liveness actions were performed.",
+            "title": "Passed",
+            "type": "boolean"
+          },
+          "processing_ms": {
+            "title": "Processing Ms",
+            "type": "integer"
+          },
+          "reference": {
+            "$ref": "#/components/schemas/ReferenceReport"
+          },
+          "score": {
+            "description": "Aggregated cosine similarity, -1..1.",
+            "title": "Score",
+            "type": "number"
+          },
+          "score_percent": {
+            "description": "Aggregated score mapped to 0..100.",
+            "title": "Score Percent",
+            "type": "number"
+          },
+          "thresholds": {
+            "$ref": "#/components/schemas/Thresholds"
+          },
+          "video": {
+            "$ref": "#/components/schemas/VideoReport"
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Warnings",
+            "type": "array"
+          }
+        },
+        "required": [
+          "passed",
+          "match",
+          "decision",
+          "score",
+          "score_percent",
+          "confidence",
+          "thresholds",
+          "reference",
+          "video",
+          "model",
+          "processing_ms"
+        ],
+        "title": "VerificationResponse",
+        "type": "object"
+      },
+      "VideoReport": {
+        "properties": {
+          "best_frame": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FrameReport"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "duration_seconds": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Duration Seconds"
+          },
+          "fps": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fps"
+          },
+          "frames": {
+            "items": {
+              "$ref": "#/components/schemas/FrameReport"
+            },
+            "title": "Frames",
+            "type": "array"
+          },
+          "frames_matched": {
+            "title": "Frames Matched",
+            "type": "integer"
+          },
+          "frames_sampled": {
+            "title": "Frames Sampled",
+            "type": "integer"
+          },
+          "frames_with_face": {
+            "title": "Frames With Face",
+            "type": "integer"
+          },
+          "match_ratio": {
+            "description": "frames_matched / frames_with_face (0 when no faces).",
+            "title": "Match Ratio",
+            "type": "number"
+          },
+          "total_frames": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Total Frames"
+          }
+        },
+        "required": [
+          "frames_sampled",
+          "frames_with_face",
+          "frames_matched",
+          "match_ratio",
+          "frames"
+        ],
+        "title": "VideoReport",
+        "type": "object"
+      }
+    }
+  },
+  "info": {
+    "description": "Stateless face-similarity API. Send 5 reference photos plus either a captured still (`/face/verify-image`) or a recorded video clip (`/face/verify`); the response reports how closely the person in it matches the photos. Nothing is persisted.\n\nLiveness is a property of a clip and never of a still: `/face/verify` can check a signed challenge across frames, and `/face/verify-image` reports no liveness at all. A caller sending a photograph owns that question and has to answer it some other way.",
+    "title": "Face Similarity API",
+    "version": "0.1.0"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/api/v1/face/verify": {
+      "post": {
+        "description": "Stateless similarity check \u2014 nothing is stored, everything is returned inline.",
+        "operationId": "verify_face_api_v1_face_verify_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Tenant",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Tenant"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-API-Key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Api-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_verify_face_api_v1_face_verify_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VerificationResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Challenge token invalid or expired"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Missing or unrecognised API key"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Upload too large"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unsupported media type"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Bad upload or no usable face"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too many requests for this key"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Face engine unavailable"
+          }
+        },
+        "summary": "Measure how similar the faces in a video are to 5 reference photos",
+        "tags": [
+          "face"
+        ]
+      }
+    },
+    "/api/v1/face/verify-image": {
+      "post": {
+        "description": "Similarity only \u2014 this endpoint makes no claim that anybody was alive.\n\nA still cannot carry a liveness signal: head pose is measured across frames\nand a photograph has one. Whoever calls this owns that question and must\nanswer it some other way; sending a photograph here and treating `passed` as\nproof of presence would be trusting whatever produced the file.\n\n`min_match_ratio` is absent for the same kind of reason: there is one probe,\nso a ratio over probes has nothing to range over. The agreement that a clip\ngets from its frames comes from the reference set here instead - see\n`FSA_MIN_REFERENCE_MATCHES` and `FSA_IMAGE_TOP_K_REFERENCES`.",
+        "operationId": "verify_face_image_api_v1_face_verify_image_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Tenant",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Tenant"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-API-Key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Api-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_verify_face_image_api_v1_face_verify_image_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImageVerificationResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Missing or unrecognised API key"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Upload too large"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unsupported media type"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Bad upload or no usable face"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too many requests for this key"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Face engine unavailable"
+          }
+        },
+        "summary": "Measure how similar one captured photo is to 5 reference photos",
+        "tags": [
+          "face"
+        ]
+      }
+    },
+    "/api/v1/health": {
+      "get": {
+        "operationId": "health_api_v1_health_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Service health",
+        "tags": [
+          "health"
+        ]
+      }
+    },
+    "/api/v1/liveness/challenge": {
+      "post": {
+        "description": "Nothing is stored: the actions and the expiry are signed into the token.",
+        "operationId": "create_challenge_api_v1_liveness_challenge_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Tenant",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Tenant"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-API-Key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Api-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/ChallengeRequest"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Payload"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChallengeResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "No actions configured"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Missing or unrecognised API key"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too many requests for this key"
+          }
+        },
+        "summary": "Issue a random, signed set of actions for the person to perform",
+        "tags": [
+          "liveness"
+        ]
+      }
+    },
+    "/api/v1/liveness/verify": {
+      "post": {
+        "operationId": "verify_liveness_api_v1_liveness_verify_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Tenant",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Tenant"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-API-Key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Api-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_verify_liveness_api_v1_liveness_verify_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LivenessResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Token invalid or expired"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Missing or unrecognised API key"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Upload too large"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unsupported media type"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Video could not be read"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too many requests for this key"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Face engine unavailable"
+          }
+        },
+        "summary": "Check that the recording performs the challenge actions, in order",
+        "tags": [
+          "liveness"
+        ]
+      }
+    }
+  }
+}

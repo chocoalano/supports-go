@@ -1,0 +1,1708 @@
+{
+  "components": {
+    "schemas": {
+      "BoxOut": {
+        "description": "Fractions of the page as returned, origin top left: x, y, width, height in 0.0-1.0.",
+        "properties": {
+          "height": {
+            "title": "Height",
+            "type": "number"
+          },
+          "width": {
+            "title": "Width",
+            "type": "number"
+          },
+          "x": {
+            "title": "X",
+            "type": "number"
+          },
+          "y": {
+            "title": "Y",
+            "type": "number"
+          }
+        },
+        "required": [
+          "x",
+          "y",
+          "width",
+          "height"
+        ],
+        "title": "BoxOut",
+        "type": "object"
+      },
+      "CandidateOut": {
+        "properties": {
+          "match_score": {
+            "title": "Match Score",
+            "type": "number"
+          },
+          "page": {
+            "title": "Page",
+            "type": "integer"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "source_text": {
+            "title": "Source Text",
+            "type": "string"
+          },
+          "value": {
+            "title": "Value"
+          }
+        },
+        "required": [
+          "page",
+          "source_text",
+          "match_score"
+        ],
+        "title": "CandidateOut",
+        "type": "object"
+      },
+      "CoverageMeta": {
+        "properties": {
+          "characters": {
+            "title": "Characters",
+            "type": "integer"
+          },
+          "complete": {
+            "title": "Complete",
+            "type": "boolean"
+          },
+          "notes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Notes",
+            "type": "array"
+          }
+        },
+        "required": [
+          "complete",
+          "characters",
+          "notes"
+        ],
+        "title": "CoverageMeta",
+        "type": "object"
+      },
+      "DocumentMeta": {
+        "properties": {
+          "engine": {
+            "title": "Engine",
+            "type": "string"
+          },
+          "engine_version": {
+            "title": "Engine Version",
+            "type": "string"
+          },
+          "file_type": {
+            "enum": [
+              "png",
+              "pdf"
+            ],
+            "title": "File Type",
+            "type": "string"
+          },
+          "languages": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Languages",
+            "type": "array"
+          },
+          "methods": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Methods",
+            "type": "object"
+          },
+          "page_from": {
+            "title": "Page From",
+            "type": "integer"
+          },
+          "page_to": {
+            "title": "Page To",
+            "type": "integer"
+          },
+          "processed_pages": {
+            "title": "Processed Pages",
+            "type": "integer"
+          },
+          "total_pages": {
+            "title": "Total Pages",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "file_type",
+          "total_pages",
+          "processed_pages",
+          "page_from",
+          "page_to",
+          "languages",
+          "engine",
+          "engine_version",
+          "methods"
+        ],
+        "title": "DocumentMeta",
+        "type": "object"
+      },
+      "ErrorBody": {
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "details": {
+            "additionalProperties": true,
+            "title": "Details",
+            "type": "object"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ],
+        "title": "ErrorBody",
+        "type": "object"
+      },
+      "ErrorResponse": {
+        "properties": {
+          "error": {
+            "$ref": "#/components/schemas/ErrorBody"
+          }
+        },
+        "required": [
+          "error"
+        ],
+        "title": "ErrorResponse",
+        "type": "object"
+      },
+      "ExtractFieldsForm": {
+        "additionalProperties": false,
+        "properties": {
+          "file": {
+            "contentMediaType": "application/octet-stream",
+            "description": "A PNG image or a PDF, as for `/ocr/extract`.",
+            "title": "File",
+            "type": "string"
+          },
+          "languages": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "As for `/ocr/extract`.",
+            "title": "Languages"
+          },
+          "options": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "A JSON object: `evidence` (`minimal`, `standard`, `detailed`), `semantic` (`auto`, `off`, `required`), `date_order` (`dmy`, `mdy`), `number_style` (`id`, `en`), `reference_date` (`YYYY-MM-DD`).",
+            "title": "Options"
+          },
+          "page_from": {
+            "anyOf": [
+              {
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Page From"
+          },
+          "page_to": {
+            "anyOf": [
+              {
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Page To"
+          },
+          "schema": {
+            "description": "The fields wanted, as a JSON object: `{\"name\": \"string\", \"umur\": \"int\"}`, or with descriptors `{\"name\": {\"type\": \"string\", \"aliases\": [...]}}`. Nested objects and arrays are written as nested objects and one-element lists. The vocabulary is fixed and documented; anything else is refused with 422.",
+            "title": "Schema",
+            "type": "string"
+          }
+        },
+        "required": [
+          "file",
+          "schema"
+        ],
+        "title": "ExtractFieldsForm",
+        "type": "object"
+      },
+      "FieldResultOut": {
+        "properties": {
+          "basis": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Basis"
+          },
+          "bounding_box": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BoxOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "candidates": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/CandidateOut"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Candidates"
+          },
+          "confidence": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Always null: no calibrated confidence is available.",
+            "title": "Confidence"
+          },
+          "evidence_refs": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/RefOut"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Evidence Refs"
+          },
+          "match_score": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Match Score"
+          },
+          "normalization": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Normalization"
+          },
+          "ocr_confidence": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ocr Confidence"
+          },
+          "page": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Page"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why the value is null, as a stable code.",
+            "title": "Reason"
+          },
+          "reference_date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reference Date"
+          },
+          "review_required": {
+            "title": "Review Required",
+            "type": "boolean"
+          },
+          "source_fields": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "For `derived`: the fields it was computed from.",
+            "title": "Source Fields"
+          },
+          "source_text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The text of the document the value was read from.",
+            "title": "Source Text"
+          },
+          "status": {
+            "enum": [
+              "extracted",
+              "derived",
+              "not_found",
+              "ambiguous",
+              "conflict",
+              "invalid",
+              "low_confidence"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "review_required"
+        ],
+        "title": "FieldResultOut",
+        "type": "object"
+      },
+      "FieldsCapabilities": {
+        "properties": {
+          "derive_operations": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Derive Operations",
+            "type": "array"
+          },
+          "keywords": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Keywords",
+            "type": "array"
+          },
+          "limits": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "number"
+                }
+              ]
+            },
+            "title": "Limits",
+            "type": "object"
+          },
+          "schema_version": {
+            "title": "Schema Version",
+            "type": "string"
+          },
+          "semantic": {
+            "$ref": "#/components/schemas/SemanticMeta"
+          },
+          "types": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Types",
+            "type": "array"
+          }
+        },
+        "required": [
+          "schema_version",
+          "types",
+          "keywords",
+          "derive_operations",
+          "limits",
+          "semantic"
+        ],
+        "title": "FieldsCapabilities",
+        "type": "object"
+      },
+      "FieldsMeta": {
+        "properties": {
+          "coverage": {
+            "$ref": "#/components/schemas/CoverageMeta"
+          },
+          "derived_fields": {
+            "title": "Derived Fields",
+            "type": "integer"
+          },
+          "document": {
+            "$ref": "#/components/schemas/DocumentMeta"
+          },
+          "extracted_fields": {
+            "title": "Extracted Fields",
+            "type": "integer"
+          },
+          "field_results": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/FieldResultOut"
+            },
+            "title": "Field Results",
+            "type": "object"
+          },
+          "processing_time_ms": {
+            "title": "Processing Time Ms",
+            "type": "integer"
+          },
+          "requested_fields": {
+            "title": "Requested Fields",
+            "type": "integer"
+          },
+          "review_required": {
+            "title": "Review Required",
+            "type": "boolean"
+          },
+          "schema_version": {
+            "title": "Schema Version",
+            "type": "string"
+          },
+          "semantic": {
+            "$ref": "#/components/schemas/SemanticMeta"
+          },
+          "status": {
+            "enum": [
+              "completed",
+              "partial",
+              "no_match",
+              "review_required"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "timings": {
+            "$ref": "#/components/schemas/TimingMeta"
+          },
+          "unresolved_fields": {
+            "title": "Unresolved Fields",
+            "type": "integer"
+          },
+          "verification": {
+            "$ref": "#/components/schemas/VerificationMeta"
+          }
+        },
+        "required": [
+          "schema_version",
+          "status",
+          "requested_fields",
+          "extracted_fields",
+          "derived_fields",
+          "unresolved_fields",
+          "review_required",
+          "field_results",
+          "document",
+          "semantic",
+          "coverage",
+          "verification",
+          "timings",
+          "processing_time_ms"
+        ],
+        "title": "FieldsMeta",
+        "type": "object"
+      },
+      "FieldsResponse": {
+        "properties": {
+          "data": {
+            "additionalProperties": true,
+            "title": "Data",
+            "type": "object"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/FieldsMeta"
+          },
+          "request_id": {
+            "title": "Request Id",
+            "type": "string"
+          },
+          "success": {
+            "title": "Success",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "success",
+          "request_id",
+          "data",
+          "meta"
+        ],
+        "title": "FieldsResponse",
+        "type": "object"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "title": "Detail",
+            "type": "array"
+          }
+        },
+        "title": "HTTPValidationError",
+        "type": "object"
+      },
+      "HealthResponse": {
+        "properties": {
+          "model": {
+            "title": "Model",
+            "type": "string"
+          },
+          "model_loaded": {
+            "title": "Model Loaded",
+            "type": "boolean"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "version",
+          "model",
+          "model_loaded"
+        ],
+        "title": "HealthResponse",
+        "type": "object"
+      },
+      "LineOut": {
+        "properties": {
+          "bounding_box": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BoxOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "confidence": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Mean of the words' figures; null if none.",
+            "title": "Confidence"
+          },
+          "index": {
+            "title": "Index",
+            "type": "integer"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          },
+          "words": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/WordOut"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Present only for `detail=word`; absent otherwise.",
+            "title": "Words"
+          }
+        },
+        "required": [
+          "index",
+          "text",
+          "confidence",
+          "bounding_box"
+        ],
+        "title": "LineOut",
+        "type": "object"
+      },
+      "MetaOut": {
+        "properties": {
+          "detail": {
+            "enum": [
+              "page",
+              "line",
+              "word"
+            ],
+            "title": "Detail",
+            "type": "string"
+          },
+          "engine": {
+            "title": "Engine",
+            "type": "string"
+          },
+          "engine_version": {
+            "title": "Engine Version",
+            "type": "string"
+          },
+          "file_type": {
+            "enum": [
+              "png",
+              "pdf"
+            ],
+            "title": "File Type",
+            "type": "string"
+          },
+          "languages": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Languages",
+            "type": "array"
+          },
+          "mode": {
+            "enum": [
+              "auto",
+              "native",
+              "ocr"
+            ],
+            "title": "Mode",
+            "type": "string"
+          },
+          "page_from": {
+            "title": "Page From",
+            "type": "integer"
+          },
+          "page_to": {
+            "title": "Page To",
+            "type": "integer"
+          },
+          "processed_pages": {
+            "title": "Processed Pages",
+            "type": "integer"
+          },
+          "processing_time_ms": {
+            "title": "Processing Time Ms",
+            "type": "integer"
+          },
+          "schema_version": {
+            "title": "Schema Version",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "completed",
+              "no_text"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "total_pages": {
+            "title": "Total Pages",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "schema_version",
+          "file_type",
+          "total_pages",
+          "processed_pages",
+          "page_from",
+          "page_to",
+          "languages",
+          "detail",
+          "mode",
+          "processing_time_ms",
+          "engine",
+          "engine_version",
+          "status"
+        ],
+        "title": "MetaOut",
+        "type": "object"
+      },
+      "OcrExtractForm": {
+        "additionalProperties": false,
+        "properties": {
+          "detail": {
+            "default": "line",
+            "description": "`page`: page text only (`lines` is empty). `line`: lines with text, confidence and box. `word`: the same, each line carrying its `words`.",
+            "enum": [
+              "page",
+              "line",
+              "word"
+            ],
+            "title": "Detail",
+            "type": "string"
+          },
+          "file": {
+            "contentMediaType": "application/octet-stream",
+            "description": "A PNG image or a PDF. What it is is decided from its first bytes and by decoding it - not by its name and not by the Content-Type sent with it.",
+            "title": "File",
+            "type": "string"
+          },
+          "languages": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Tesseract language codes, comma or `+` separated, e.g. `ind,eng`. Omitted: the configured default. Each must be on the service's allow-list.",
+            "title": "Languages"
+          },
+          "mode": {
+            "default": "auto",
+            "description": "PDF only. `auto`: a page's own text where it has enough, OCR where it does not. `native`: the text layer only - a page without one stays empty, it is never silently read as a picture. `ocr`: every page as a picture. A PNG is always OCR.",
+            "enum": [
+              "auto",
+              "native",
+              "ocr"
+            ],
+            "title": "Mode",
+            "type": "string"
+          },
+          "page_from": {
+            "anyOf": [
+              {
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "First page, counting from 1.",
+            "title": "Page From"
+          },
+          "page_to": {
+            "anyOf": [
+              {
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Last page, inclusive.",
+            "title": "Page To"
+          }
+        },
+        "required": [
+          "file"
+        ],
+        "title": "OcrExtractForm",
+        "type": "object"
+      },
+      "OcrReadiness": {
+        "properties": {
+          "engine": {
+            "title": "Engine",
+            "type": "string"
+          },
+          "engine_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Engine Version"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "status": {
+            "enum": [
+              "ready",
+              "not_ready"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "engine"
+        ],
+        "title": "OcrReadiness",
+        "type": "object"
+      },
+      "OcrResponse": {
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/PageOut"
+            },
+            "title": "Data",
+            "type": "array"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/MetaOut"
+          },
+          "request_id": {
+            "title": "Request Id",
+            "type": "string"
+          },
+          "success": {
+            "title": "Success",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "success",
+          "request_id",
+          "data",
+          "meta"
+        ],
+        "title": "OcrResponse",
+        "type": "object"
+      },
+      "PageOut": {
+        "properties": {
+          "confidence": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Mean of the engine's word figures on this page; null for native text. Not a probability that the text is correct.",
+            "title": "Confidence"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/LineOut"
+            },
+            "title": "Lines",
+            "type": "array"
+          },
+          "method": {
+            "description": "What was actually run on this page. `hybrid`: its text layer, plus OCR of what the text layer does not cover (pictures).",
+            "enum": [
+              "native",
+              "ocr",
+              "hybrid"
+            ],
+            "title": "Method",
+            "type": "string"
+          },
+          "page": {
+            "description": "Page number, from 1.",
+            "title": "Page",
+            "type": "integer"
+          },
+          "rotation_applied": {
+            "description": "Degrees clockwise the page was turned to read it upright. Boxes are in the upright page.",
+            "title": "Rotation Applied",
+            "type": "integer"
+          },
+          "status": {
+            "enum": [
+              "completed",
+              "no_text"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Warnings",
+            "type": "array"
+          }
+        },
+        "required": [
+          "page",
+          "method",
+          "status",
+          "text",
+          "confidence",
+          "lines",
+          "warnings",
+          "rotation_applied"
+        ],
+        "title": "PageOut",
+        "type": "object"
+      },
+      "RefOut": {
+        "properties": {
+          "end": {
+            "title": "End",
+            "type": "integer"
+          },
+          "line": {
+            "title": "Line",
+            "type": "integer"
+          },
+          "page": {
+            "title": "Page",
+            "type": "integer"
+          },
+          "start": {
+            "title": "Start",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "page",
+          "line",
+          "start",
+          "end"
+        ],
+        "title": "RefOut",
+        "type": "object"
+      },
+      "SemanticMeta": {
+        "properties": {
+          "model": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "requested": {
+            "enum": [
+              "auto",
+              "off",
+              "required"
+            ],
+            "title": "Requested",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "used",
+              "partial",
+              "off",
+              "unavailable"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "requested",
+          "status"
+        ],
+        "title": "SemanticMeta",
+        "type": "object"
+      },
+      "TimingMeta": {
+        "properties": {
+          "match_ms": {
+            "description": "Matching the schema, re-reads included.",
+            "title": "Match Ms",
+            "type": "integer"
+          },
+          "ocr_ms": {
+            "description": "Queue wait and reading the document, before matching.",
+            "title": "Ocr Ms",
+            "type": "integer"
+          },
+          "total_ms": {
+            "title": "Total Ms",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "ocr_ms",
+          "match_ms",
+          "total_ms"
+        ],
+        "title": "TimingMeta",
+        "type": "object"
+      },
+      "ValidationError": {
+        "properties": {
+          "ctx": {
+            "title": "Context",
+            "type": "object"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "title": "Location",
+            "type": "array"
+          },
+          "msg": {
+            "title": "Message",
+            "type": "string"
+          },
+          "type": {
+            "title": "Error Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError",
+        "type": "object"
+      },
+      "VerificationMeta": {
+        "properties": {
+          "disagreed": {
+            "description": "Values held back because the readings differ.",
+            "title": "Disagreed",
+            "type": "integer"
+          },
+          "inconclusive": {
+            "description": "Values no re-reading could read.",
+            "title": "Inconclusive",
+            "type": "integer"
+          },
+          "rereads": {
+            "description": "Places on the page that were read again for this request.",
+            "title": "Rereads",
+            "type": "integer"
+          },
+          "verified": {
+            "description": "Values every re-reading agreed with.",
+            "title": "Verified",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "rereads",
+          "verified",
+          "disagreed",
+          "inconclusive"
+        ],
+        "title": "VerificationMeta",
+        "type": "object"
+      },
+      "WordOut": {
+        "properties": {
+          "bounding_box": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BoxOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "confidence": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Confidence"
+          },
+          "index": {
+            "title": "Index",
+            "type": "integer"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "index",
+          "text",
+          "confidence",
+          "bounding_box"
+        ],
+        "title": "WordOut",
+        "type": "object"
+      }
+    }
+  },
+  "info": {
+    "description": "OCR: `/ocr/extract` reads a PNG or a PDF and returns its text as an array of pages, each with lines, positions and the engine's own confidence. `/ocr/extract-fields` reads a document against a schema the caller sends and returns exactly those fields, each with the text it was read from and a status that says when it could not be - never a guess. `/ocr/ready` says whether it could. Nothing is persisted.",
+    "title": "Face Similarity API",
+    "version": "0.1.0"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/api/v1/health": {
+      "get": {
+        "operationId": "health_api_v1_health_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Service health",
+        "tags": [
+          "health"
+        ]
+      }
+    },
+    "/api/v1/ocr/extract": {
+      "post": {
+        "description": "Stateless: the document is read and forgotten. The answer is the pages, in order.\n\nA request is all or nothing - a page that cannot be read, or a deadline that runs out,\nis an error and never a shorter list marked completed. A page range chosen with\n`page_from`/`page_to` is the scope of the request, not a partial result.",
+        "operationId": "extract_api_v1_ocr_extract_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Tenant",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Tenant"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-API-Key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Api-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/OcrExtractForm"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OcrResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Missing or unrecognised API key"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too large: `details.limit` is one of `upload_bytes`, `image_pixels`, `pdf_pages`, `rendered_pixels`, `cumulative_rendered_pixels`, `response_bytes`"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not a PNG or a PDF"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Empty, corrupt or password-protected document; a parameter outside its contract; a language not on the allow-list"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too many requests for this key"
+          },
+          "499": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The client disconnected (nobody reads this)"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The OCR engine failed on this document"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "OCR disabled, engine or language data unavailable, or the queue is full (`busy`, with `Retry-After`)"
+          },
+          "504": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The processing deadline was exceeded"
+          }
+        },
+        "summary": "Read the text of a PNG or PDF document",
+        "tags": [
+          "ocr"
+        ]
+      }
+    },
+    "/api/v1/ocr/extract-fields": {
+      "post": {
+        "description": "Stateless: the document and the schema are used for this request and forgotten.\n\nEvery value in `data` is text that was on the page, re-derived from the text `meta` cites\nfor it. A field the document does not name is `null` and `not_found`; two plausible\nreadings are `null` and `ambiguous`; the same label saying two things is `conflict`.\nNothing is defaulted or guessed.",
+        "operationId": "extract_fields_api_v1_ocr_extract_fields_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Tenant",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Tenant"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-API-Key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Api-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/ExtractFieldsForm"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FieldsResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Missing or unrecognised API key"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too large (upload, pages, text, output)"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not a PNG or a PDF"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "`invalid_schema` or `invalid_options` (with `details.reason` and `details.path`), an unreadable document, or a parameter outside its contract"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too many requests for this key"
+          },
+          "499": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The client disconnected"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The OCR engine failed on this document"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "OCR disabled or unavailable, `ocr_semantic_unavailable` when `semantic: required` cannot be met, or the queue is full (`busy`, `Retry-After`)"
+          },
+          "504": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "The processing deadline was exceeded"
+          }
+        },
+        "summary": "Read a PNG or PDF into the fields a schema asks for",
+        "tags": [
+          "ocr"
+        ]
+      }
+    },
+    "/api/v1/ocr/extract-fields/capabilities": {
+      "get": {
+        "operationId": "capabilities_api_v1_ocr_extract_fields_capabilities_get",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Tenant",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Tenant"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-API-Key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Api-Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FieldsCapabilities"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Missing or unrecognised API key"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too many requests for this key"
+          }
+        },
+        "summary": "What `extract-fields` accepts, from configuration alone",
+        "tags": [
+          "ocr"
+        ]
+      }
+    },
+    "/api/v1/ocr/ready": {
+      "get": {
+        "description": "Open, like `/health`: a probe has no key. It says ready or why not, and nothing else -\nno path, no library message, no document.",
+        "operationId": "ready_api_v1_ocr_ready_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OcrReadiness"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OcrReadiness"
+                }
+              }
+            },
+            "description": "Not ready, and why"
+          }
+        },
+        "summary": "Whether OCR could read a document right now",
+        "tags": [
+          "ocr"
+        ]
+      }
+    }
+  }
+}

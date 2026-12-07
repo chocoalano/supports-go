@@ -1,0 +1,1887 @@
+{
+  "phrase_tokens": [
+    {
+      "phrase": "Date of Birth",
+      "tokens": [
+        {
+          "text": "date",
+          "concepts": [
+            "tanggal"
+          ],
+          "weight": 1.0,
+          "words": [
+            "date",
+            "tanggal",
+            "tgl"
+          ]
+        },
+        {
+          "text": "birth",
+          "concepts": [
+            "lahir"
+          ],
+          "weight": 1.0,
+          "words": [
+            "birth",
+            "born",
+            "kelahiran",
+            "lahir"
+          ]
+        }
+      ]
+    },
+    {
+      "phrase": "tempat_lahir",
+      "tokens": [
+        {
+          "text": "tempat",
+          "concepts": [
+            "tempat"
+          ],
+          "weight": 1.0,
+          "words": [
+            "place",
+            "tempat",
+            "tmp",
+            "tmpt"
+          ]
+        },
+        {
+          "text": "lahir",
+          "concepts": [
+            "lahir"
+          ],
+          "weight": 1.0,
+          "words": [
+            "birth",
+            "born",
+            "kelahiran",
+            "lahir"
+          ]
+        }
+      ]
+    },
+    {
+      "phrase": "dateOfBirth",
+      "tokens": [
+        {
+          "text": "date",
+          "concepts": [
+            "tanggal"
+          ],
+          "weight": 1.0,
+          "words": [
+            "date",
+            "tanggal",
+            "tgl"
+          ]
+        },
+        {
+          "text": "birth",
+          "concepts": [
+            "lahir"
+          ],
+          "weight": 1.0,
+          "words": [
+            "birth",
+            "born",
+            "kelahiran",
+            "lahir"
+          ]
+        }
+      ]
+    },
+    {
+      "phrase": "TTL",
+      "tokens": [
+        {
+          "text": "tempat",
+          "concepts": [
+            "tempat"
+          ],
+          "weight": 1.0,
+          "words": [
+            "place",
+            "tempat",
+            "tmp",
+            "tmpt"
+          ]
+        },
+        {
+          "text": "tanggal",
+          "concepts": [
+            "tanggal"
+          ],
+          "weight": 1.0,
+          "words": [
+            "date",
+            "tanggal",
+            "tgl"
+          ]
+        },
+        {
+          "text": "lahir",
+          "concepts": [
+            "lahir"
+          ],
+          "weight": 1.0,
+          "words": [
+            "birth",
+            "born",
+            "kelahiran",
+            "lahir"
+          ]
+        }
+      ]
+    },
+    {
+      "phrase": "DOB",
+      "tokens": [
+        {
+          "text": "tanggal",
+          "concepts": [
+            "tanggal"
+          ],
+          "weight": 1.0,
+          "words": [
+            "date",
+            "tanggal",
+            "tgl"
+          ]
+        },
+        {
+          "text": "lahir",
+          "concepts": [
+            "lahir"
+          ],
+          "weight": 1.0,
+          "words": [
+            "birth",
+            "born",
+            "kelahiran",
+            "lahir"
+          ]
+        }
+      ]
+    },
+    {
+      "phrase": "dob_date",
+      "tokens": [
+        {
+          "text": "tanggal",
+          "concepts": [
+            "tanggal"
+          ],
+          "weight": 1.0,
+          "words": [
+            "date",
+            "tanggal",
+            "tgl"
+          ]
+        },
+        {
+          "text": "lahir",
+          "concepts": [
+            "lahir"
+          ],
+          "weight": 1.0,
+          "words": [
+            "birth",
+            "born",
+            "kelahiran",
+            "lahir"
+          ]
+        },
+        {
+          "text": "date",
+          "concepts": [
+            "tanggal"
+          ],
+          "weight": 1.0,
+          "words": [
+            "date",
+            "tanggal",
+            "tgl"
+          ]
+        }
+      ]
+    },
+    {
+      "phrase": "Nama Lengkap",
+      "tokens": [
+        {
+          "text": "nama",
+          "concepts": [
+            "nama"
+          ],
+          "weight": 1.0,
+          "words": [
+            "nama",
+            "name",
+            "nm"
+          ]
+        },
+        {
+          "text": "lengkap",
+          "concepts": [
+            "lengkap"
+          ],
+          "weight": 0.3,
+          "words": [
+            "lengkap"
+          ]
+        }
+      ]
+    },
+    {
+      "phrase": "Full Name",
+      "tokens": [
+        {
+          "text": "full",
+          "concepts": [
+            "full"
+          ],
+          "weight": 0.3,
+          "words": [
+            "full"
+          ]
+        },
+        {
+          "text": "name",
+          "concepts": [
+            "nama"
+          ],
+          "weight": 1.0,
+          "words": [
+            "nama",
+            "name",
+            "nm"
+          ]
+        }
+      ]
+    },
+    {
+      "phrase": "Official Complete Name",
+      "tokens": [
+        {
+          "text": "official",
+          "concepts": [
+            "official"
+          ],
+          "weight": 0.3,
+          "words": [
+            "official"
+          ]
+        },
+        {
+          "text": "complete",
+          "concepts": [
+            "complete"
+          ],
+          "weight": 0.3,
+          "words": [
+            "complete"
+          ]
+        },
+        {
+          "text": "name",
+          "concepts": [
+            "nama"
+          ],
+          "weight": 1.0,
+          "words": [
+            "nama",
+            "name",
+            "nm"
+          ]
+        }
+      ]
+    },
+    {
+      "phrase": "Sub Total",
+      "tokens": [
+        {
+          "text": "subtotal",
+          "concepts": [
+            "subtotal"
+          ],
+          "weight": 1.0,
+          "words": [
+            "subtotal"
+          ]
+        }
+      ]
+    },
+    {
+      "phrase": "Sub-Total",
+      "tokens": [
+        {
+          "text": "subtotal",
+          "concepts": [
+            "subtotal"
+          ],
+          "weight": 1.0,
+          "words": [
+            "subtotal"
+          ]
+        }
+      ]
+    },
+    {
+      "phrase": "Sub_Total",
+      "tokens": [
+        {
+          "text": "subtotal",
+          "concepts": [
+            "subtotal"
+          ],
+          "weight": 1.0,
+          "words": [
+            "subtotal"
+          ]
+        }
+      ]
+    },
+    {
+      "phrase": "SUB TOTAL",
+      "tokens": [
+        {
+          "text": "subtotal",
+          "concepts": [
+            "subtotal"
+          ],
+          "weight": 1.0,
+          "words": [
+            "subtotal"
+          ]
+        }
+      ]
+    },
+    {
+      "phrase": "E-Mail",
+      "tokens": [
+        {
+          "text": "email",
+          "concepts": [
+            "email"
+          ],
+          "weight": 1.0,
+          "words": [
+            "email",
+            "mail",
+            "surel"
+          ]
+        }
+      ]
+    },
+    {
+      "phrase": "e mail",
+      "tokens": [
+        {
+          "text": "email",
+          "concepts": [
+            "email"
+          ],
+          "weight": 1.0,
+          "words": [
+            "email",
+            "mail",
+            "surel"
+          ]
+        }
+      ]
+    },
+    {
+      "phrase": "E mail",
+      "tokens": [
+        {
+          "text": "email",
+          "concepts": [
+            "email"
+          ],
+          "weight": 1.0,
+          "words": [
+            "email",
+            "mail",
+            "surel"
+          ]
+        }
+      ]
+    },
+    {
+      "phrase": "Service 5%",
+      "tokens": [
+        {
+          "text": "service",
+          "concepts": [
+            "service"
+          ],
+          "weight": 1.0,
+          "words": [
+            "service"
+          ]
+        }
+      ]
+    },
+    {
+      "phrase": "Tax (11%)",
+      "tokens": [
+        {
+          "text": "tax",
+          "concepts": [
+            "pajak"
+          ],
+          "weight": 1.0,
+          "words": [
+            "pajak",
+            "ppn",
+            "tax",
+            "vat"
+          ]
+        }
+      ]
+    },
+    {
+      "phrase": "PB1 10 %",
+      "tokens": [
+        {
+          "text": "pb1",
+          "concepts": [
+            "pb1"
+          ],
+          "weight": 1.0,
+          "words": [
+            "pb1"
+          ]
+        }
+      ]
+    },
+    {
+      "phrase": "PPN 11,5%",
+      "tokens": [
+        {
+          "text": "ppn",
+          "concepts": [
+            "pajak"
+          ],
+          "weight": 1.0,
+          "words": [
+            "pajak",
+            "ppn",
+            "tax",
+            "vat"
+          ]
+        }
+      ]
+    },
+    {
+      "phrase": "Service ٥%",
+      "tokens": [
+        {
+          "text": "service",
+          "concepts": [
+            "service"
+          ],
+          "weight": 1.0,
+          "words": [
+            "service"
+          ]
+        }
+      ]
+    },
+    {
+      "phrase": "Alamat 2",
+      "tokens": [
+        {
+          "text": "alamat",
+          "concepts": [
+            "alamat"
+          ],
+          "weight": 1.0,
+          "words": [
+            "addr",
+            "address",
+            "alamat"
+          ]
+        },
+        {
+          "text": "2",
+          "concepts": [
+            "2"
+          ],
+          "weight": 1.0,
+          "words": [
+            "2"
+          ]
+        }
+      ]
+    },
+    {
+      "phrase": "No. HP",
+      "tokens": [
+        {
+          "text": "no",
+          "concepts": [
+            "nomor"
+          ],
+          "weight": 1.0,
+          "words": [
+            "nmr",
+            "no",
+            "nomer",
+            "nomor",
+            "nr",
+            "num",
+            "number"
+          ]
+        },
+        {
+          "text": "hp",
+          "concepts": [
+            "telepon"
+          ],
+          "weight": 1.0,
+          "words": [
+            "faks",
+            "fax",
+            "handphone",
+            "hp",
+            "mobile",
+            "phone",
+            "ponsel",
+            "tel",
+            "telephone",
+            "telepon",
+            "telp",
+            "wa",
+            "whatsapp"
+          ]
+        }
+      ]
+    },
+    {
+      "phrase": "Phone Number",
+      "tokens": [
+        {
+          "text": "phone",
+          "concepts": [
+            "telepon"
+          ],
+          "weight": 1.0,
+          "words": [
+            "faks",
+            "fax",
+            "handphone",
+            "hp",
+            "mobile",
+            "phone",
+            "ponsel",
+            "tel",
+            "telephone",
+            "telepon",
+            "telp",
+            "wa",
+            "whatsapp"
+          ]
+        },
+        {
+          "text": "number",
+          "concepts": [
+            "nomor"
+          ],
+          "weight": 1.0,
+          "words": [
+            "nmr",
+            "no",
+            "nomer",
+            "nomor",
+            "nr",
+            "num",
+            "number"
+          ]
+        }
+      ]
+    },
+    {
+      "phrase": "Tempat/Tgl Lahir",
+      "tokens": [
+        {
+          "text": "tempat",
+          "concepts": [
+            "tempat"
+          ],
+          "weight": 1.0,
+          "words": [
+            "place",
+            "tempat",
+            "tmp",
+            "tmpt"
+          ]
+        },
+        {
+          "text": "tgl",
+          "concepts": [
+            "tanggal"
+          ],
+          "weight": 1.0,
+          "words": [
+            "date",
+            "tanggal",
+            "tgl"
+          ]
+        },
+        {
+          "text": "lahir",
+          "concepts": [
+            "lahir"
+          ],
+          "weight": 1.0,
+          "words": [
+            "birth",
+            "born",
+            "kelahiran",
+            "lahir"
+          ]
+        }
+      ]
+    },
+    {
+      "phrase": "Company / Instansi",
+      "tokens": [
+        {
+          "text": "company",
+          "concepts": [
+            "perusahaan"
+          ],
+          "weight": 1.0,
+          "words": [
+            "company",
+            "firm",
+            "instansi",
+            "organisasi",
+            "organization",
+            "perusahaan"
+          ]
+        },
+        {
+          "text": "instansi",
+          "concepts": [
+            "perusahaan"
+          ],
+          "weight": 1.0,
+          "words": [
+            "company",
+            "firm",
+            "instansi",
+            "organisasi",
+            "organization",
+            "perusahaan"
+          ]
+        }
+      ]
+    },
+    {
+      "phrase": "Café Résumé naïve",
+      "tokens": [
+        {
+          "text": "cafe",
+          "concepts": [
+            "cafe"
+          ],
+          "weight": 1.0,
+          "words": [
+            "cafe"
+          ]
+        },
+        {
+          "text": "resume",
+          "concepts": [
+            "resume"
+          ],
+          "weight": 1.0,
+          "words": [
+            "resume"
+          ]
+        },
+        {
+          "text": "naive",
+          "concepts": [
+            "naive"
+          ],
+          "weight": 1.0,
+          "words": [
+            "naive"
+          ]
+        }
+      ]
+    },
+    {
+      "phrase": "ﬁle ﬂow ﬀ",
+      "tokens": [
+        {
+          "text": "file",
+          "concepts": [
+            "file"
+          ],
+          "weight": 1.0,
+          "words": [
+            "file"
+          ]
+        },
+        {
+          "text": "flow",
+          "concepts": [
+            "flow"
+          ],
+          "weight": 1.0,
+          "words": [
+            "flow"
+          ]
+        },
+        {
+          "text": "ff",
+          "concepts": [
+            "ff"
+          ],
+          "weight": 1.0,
+          "words": [
+            "ff"
+          ]
+        }
+      ]
+    },
+    {
+      "phrase": "Straße GROSSẞ",
+      "tokens": [
+        {
+          "text": "strasse",
+          "concepts": [
+            "strasse"
+          ],
+          "weight": 1.0,
+          "words": [
+            "strasse"
+          ]
+        },
+        {
+          "text": "grossss",
+          "concepts": [
+            "grossss"
+          ],
+          "weight": 1.0,
+          "words": [
+            "grossss"
+          ]
+        }
+      ]
+    },
+    {
+      "phrase": "İSTANBUL",
+      "tokens": [
+        {
+          "text": "istanbul",
+          "concepts": [
+            "istanbul"
+          ],
+          "weight": 1.0,
+          "words": [
+            "istanbul"
+          ]
+        }
+      ]
+    },
+    {
+      "phrase": "Ｎａｍａ　Ｌｅｎｇｋａｐ",
+      "tokens": [
+        {
+          "text": "nama",
+          "concepts": [
+            "nama"
+          ],
+          "weight": 1.0,
+          "words": [
+            "nama",
+            "name",
+            "nm"
+          ]
+        },
+        {
+          "text": "lengkap",
+          "concepts": [
+            "lengkap"
+          ],
+          "weight": 0.3,
+          "words": [
+            "lengkap"
+          ]
+        }
+      ]
+    },
+    {
+      "phrase": "a1B2C3def",
+      "tokens": [
+        {
+          "text": "a1",
+          "concepts": [
+            "a1"
+          ],
+          "weight": 1.0,
+          "words": [
+            "a1"
+          ]
+        },
+        {
+          "text": "b2",
+          "concepts": [
+            "b2"
+          ],
+          "weight": 1.0,
+          "words": [
+            "b2"
+          ]
+        },
+        {
+          "text": "c3def",
+          "concepts": [
+            "c3def"
+          ],
+          "weight": 1.0,
+          "words": [
+            "c3def"
+          ]
+        }
+      ]
+    },
+    {
+      "phrase": "ABCdefGHI",
+      "tokens": [
+        {
+          "text": "abcdef",
+          "concepts": [
+            "abcdef"
+          ],
+          "weight": 1.0,
+          "words": [
+            "abcdef"
+          ]
+        },
+        {
+          "text": "ghi",
+          "concepts": [
+            "ghi"
+          ],
+          "weight": 1.0,
+          "words": [
+            "ghi"
+          ]
+        }
+      ]
+    },
+    {
+      "phrase": "   ",
+      "tokens": []
+    },
+    {
+      "phrase": "",
+      "tokens": []
+    },
+    {
+      "phrase": "yang dan atau of the in on at",
+      "tokens": []
+    },
+    {
+      "phrase": "jumlah total jml",
+      "tokens": [
+        {
+          "text": "jumlah",
+          "concepts": [
+            "jumlah",
+            "total"
+          ],
+          "weight": 1.0,
+          "words": [
+            "banyaknya",
+            "jml",
+            "jumlah",
+            "kuantitas",
+            "kuantiti",
+            "qty",
+            "quantity",
+            "total"
+          ]
+        },
+        {
+          "text": "total",
+          "concepts": [
+            "total"
+          ],
+          "weight": 1.0,
+          "words": [
+            "jml",
+            "jumlah",
+            "total"
+          ]
+        },
+        {
+          "text": "jml",
+          "concepts": [
+            "jumlah",
+            "total"
+          ],
+          "weight": 1.0,
+          "words": [
+            "banyaknya",
+            "jml",
+            "jumlah",
+            "kuantitas",
+            "kuantiti",
+            "qty",
+            "quantity",
+            "total"
+          ]
+        }
+      ]
+    },
+    {
+      "phrase": "from to",
+      "tokens": [
+        {
+          "text": "from",
+          "concepts": [
+            "dari",
+            "pengirim",
+            "mulai"
+          ],
+          "weight": 1.0,
+          "words": [
+            "awal",
+            "begin",
+            "consignor",
+            "dari",
+            "from",
+            "mulai",
+            "pengirim",
+            "sender",
+            "shipper",
+            "start"
+          ]
+        },
+        {
+          "text": "to",
+          "concepts": [
+            "kepada",
+            "penerima",
+            "selesai"
+          ],
+          "weight": 1.0,
+          "words": [
+            "akhir",
+            "consignee",
+            "end",
+            "finish",
+            "hingga",
+            "kepada",
+            "penerima",
+            "receiver",
+            "recipient",
+            "sampai",
+            "selesai",
+            "to",
+            "until",
+            "yth"
+          ]
+        }
+      ]
+    },
+    {
+      "phrase": "émail",
+      "tokens": [
+        {
+          "text": "email",
+          "concepts": [
+            "email"
+          ],
+          "weight": 1.0,
+          "words": [
+            "email",
+            "mail",
+            "surel"
+          ]
+        }
+      ]
+    },
+    {
+      "phrase": "T² 2¹",
+      "tokens": [
+        {
+          "text": "t2",
+          "concepts": [
+            "t2"
+          ],
+          "weight": 1.0,
+          "words": [
+            "t2"
+          ]
+        },
+        {
+          "text": "21",
+          "concepts": [
+            "21"
+          ],
+          "weight": 1.0,
+          "words": [
+            "21"
+          ]
+        }
+      ]
+    },
+    {
+      "phrase": "ſubtotal",
+      "tokens": [
+        {
+          "text": "subtotal",
+          "concepts": [
+            "subtotal"
+          ],
+          "weight": 1.0,
+          "words": [
+            "subtotal"
+          ]
+        }
+      ]
+    }
+  ],
+  "pairs": [
+    {
+      "a": "tempat_lahir",
+      "b": "Tempat Lahir",
+      "similarity": 1.0,
+      "coverage": 1.0,
+      "label_coverage": 1.0,
+      "covered_by": true,
+      "remainder": ""
+    },
+    {
+      "a": "tempat_lahir",
+      "b": "Place of Birth",
+      "similarity": 1.0,
+      "coverage": 1.0,
+      "label_coverage": 1.0,
+      "covered_by": true,
+      "remainder": ""
+    },
+    {
+      "a": "tempat_lahir",
+      "b": "Tempat Kelahiran",
+      "similarity": 1.0,
+      "coverage": 1.0,
+      "label_coverage": 1.0,
+      "covered_by": true,
+      "remainder": ""
+    },
+    {
+      "a": "tempat_lahir",
+      "b": "Tempat/Tgl Lahir",
+      "similarity": 0.8,
+      "coverage": 1.0,
+      "label_coverage": 0.6666666666666666,
+      "covered_by": true,
+      "remainder": ""
+    },
+    {
+      "a": "tanggal_lahir",
+      "b": "Tempat/Tgl Lahir",
+      "similarity": 0.8,
+      "coverage": 1.0,
+      "label_coverage": 0.6666666666666666,
+      "covered_by": true,
+      "remainder": ""
+    },
+    {
+      "a": "tanggal_lahir",
+      "b": "TTL",
+      "similarity": 0.8,
+      "coverage": 1.0,
+      "label_coverage": 0.6666666666666666,
+      "covered_by": true,
+      "remainder": ""
+    },
+    {
+      "a": "tanggal_lahir",
+      "b": "Date of Birth",
+      "similarity": 1.0,
+      "coverage": 1.0,
+      "label_coverage": 1.0,
+      "covered_by": true,
+      "remainder": ""
+    },
+    {
+      "a": "tanggal_lahir",
+      "b": "DOB",
+      "similarity": 1.0,
+      "coverage": 1.0,
+      "label_coverage": 1.0,
+      "covered_by": true,
+      "remainder": ""
+    },
+    {
+      "a": "tanggal_lahir",
+      "b": "Birth Date",
+      "similarity": 1.0,
+      "coverage": 1.0,
+      "label_coverage": 1.0,
+      "covered_by": true,
+      "remainder": ""
+    },
+    {
+      "a": "tanggal_lahir",
+      "b": "Tanggal Faktur",
+      "similarity": 0.5,
+      "coverage": 0.5,
+      "label_coverage": 0.5,
+      "covered_by": false,
+      "remainder": "lahir"
+    },
+    {
+      "a": "tanggal_lahir",
+      "b": "Nama",
+      "similarity": 0.0,
+      "coverage": 0.0,
+      "label_coverage": 0.0,
+      "covered_by": false,
+      "remainder": "tanggal lahir"
+    },
+    {
+      "a": "umur",
+      "b": "Usia",
+      "similarity": 1.0,
+      "coverage": 1.0,
+      "label_coverage": 1.0,
+      "covered_by": true,
+      "remainder": ""
+    },
+    {
+      "a": "umur",
+      "b": "Age",
+      "similarity": 1.0,
+      "coverage": 1.0,
+      "label_coverage": 1.0,
+      "covered_by": true,
+      "remainder": ""
+    },
+    {
+      "a": "name",
+      "b": "Nama",
+      "similarity": 1.0,
+      "coverage": 1.0,
+      "label_coverage": 1.0,
+      "covered_by": true,
+      "remainder": ""
+    },
+    {
+      "a": "name",
+      "b": "Full Name",
+      "similarity": 0.8695652173913044,
+      "coverage": 1.0,
+      "label_coverage": 0.7692307692307692,
+      "covered_by": true,
+      "remainder": ""
+    },
+    {
+      "a": "name",
+      "b": "Nama Lengkap",
+      "similarity": 0.8695652173913044,
+      "coverage": 1.0,
+      "label_coverage": 0.7692307692307692,
+      "covered_by": true,
+      "remainder": ""
+    },
+    {
+      "a": "name",
+      "b": "Nama Perusahaan",
+      "similarity": 0.6666666666666666,
+      "coverage": 1.0,
+      "label_coverage": 0.5,
+      "covered_by": true,
+      "remainder": ""
+    },
+    {
+      "a": "grand_total",
+      "b": "Grand Total",
+      "similarity": 1.0,
+      "coverage": 1.0,
+      "label_coverage": 1.0,
+      "covered_by": true,
+      "remainder": ""
+    },
+    {
+      "a": "grand_total",
+      "b": "Total",
+      "similarity": 0.6666666666666666,
+      "coverage": 0.5,
+      "label_coverage": 1.0,
+      "covered_by": false,
+      "remainder": "grand"
+    },
+    {
+      "a": "grand_total",
+      "b": "Subtotal",
+      "similarity": 0.0,
+      "coverage": 0.0,
+      "label_coverage": 0.0,
+      "covered_by": false,
+      "remainder": "grand total"
+    },
+    {
+      "a": "dateOfBirth",
+      "b": "Tanggal Lahir",
+      "similarity": 1.0,
+      "coverage": 1.0,
+      "label_coverage": 1.0,
+      "covered_by": true,
+      "remainder": ""
+    },
+    {
+      "a": "alamat",
+      "b": "Address",
+      "similarity": 1.0,
+      "coverage": 1.0,
+      "label_coverage": 1.0,
+      "covered_by": true,
+      "remainder": ""
+    },
+    {
+      "a": "nomor_telepon",
+      "b": "No. HP",
+      "similarity": 1.0,
+      "coverage": 1.0,
+      "label_coverage": 1.0,
+      "covered_by": true,
+      "remainder": ""
+    },
+    {
+      "a": "nomor_telepon",
+      "b": "Phone Number",
+      "similarity": 1.0,
+      "coverage": 1.0,
+      "label_coverage": 1.0,
+      "covered_by": true,
+      "remainder": ""
+    },
+    {
+      "a": "tempat_lahir",
+      "b": "Tempat Lahlr",
+      "similarity": 1.0,
+      "coverage": 1.0,
+      "label_coverage": 1.0,
+      "covered_by": true,
+      "remainder": ""
+    },
+    {
+      "a": "tanggal",
+      "b": "Tangga1",
+      "similarity": 1.0,
+      "coverage": 1.0,
+      "label_coverage": 1.0,
+      "covered_by": true,
+      "remainder": ""
+    },
+    {
+      "a": "nama",
+      "b": "jama",
+      "similarity": 0.0,
+      "coverage": 0.0,
+      "label_coverage": 0.0,
+      "covered_by": false,
+      "remainder": "nama"
+    },
+    {
+      "a": "no",
+      "b": "na",
+      "similarity": 0.0,
+      "coverage": 0.0,
+      "label_coverage": 0.0,
+      "covered_by": false,
+      "remainder": "no"
+    },
+    {
+      "a": "grand_total",
+      "b": "Alamat Pengiriman",
+      "similarity": 0.0,
+      "coverage": 0.0,
+      "label_coverage": 0.0,
+      "covered_by": false,
+      "remainder": "grand total"
+    },
+    {
+      "a": "umur",
+      "b": "",
+      "similarity": 0.0,
+      "coverage": 0.0,
+      "label_coverage": 0.0,
+      "covered_by": false,
+      "remainder": "umur"
+    },
+    {
+      "a": "",
+      "b": "Nama",
+      "similarity": 0.0,
+      "coverage": 0.0,
+      "label_coverage": 0.0,
+      "covered_by": false,
+      "remainder": ""
+    },
+    {
+      "a": "tanggal_lahir",
+      "b": "lahir di Bandung pada tanggal",
+      "similarity": 0.8,
+      "coverage": 1.0,
+      "label_coverage": 0.6666666666666666,
+      "covered_by": true,
+      "remainder": ""
+    },
+    {
+      "a": "tanggal_lahir",
+      "b": "lahir di Bandung",
+      "similarity": 0.5,
+      "coverage": 0.5,
+      "label_coverage": 0.5,
+      "covered_by": false,
+      "remainder": "tanggal"
+    },
+    {
+      "a": "tanggal_lahir",
+      "b": "tidak ada hubungannya",
+      "similarity": 0.0,
+      "coverage": 0.0,
+      "label_coverage": 0.0,
+      "covered_by": false,
+      "remainder": "tanggal lahir"
+    },
+    {
+      "a": "service",
+      "b": "Service 5%",
+      "similarity": 1.0,
+      "coverage": 1.0,
+      "label_coverage": 1.0,
+      "covered_by": true,
+      "remainder": ""
+    },
+    {
+      "a": "tax",
+      "b": "Tax (11%)",
+      "similarity": 1.0,
+      "coverage": 1.0,
+      "label_coverage": 1.0,
+      "covered_by": true,
+      "remainder": ""
+    },
+    {
+      "a": "pb1",
+      "b": "PB1 10 %",
+      "similarity": 1.0,
+      "coverage": 1.0,
+      "label_coverage": 1.0,
+      "covered_by": true,
+      "remainder": ""
+    },
+    {
+      "a": "ppn",
+      "b": "PPN 11,5%",
+      "similarity": 1.0,
+      "coverage": 1.0,
+      "label_coverage": 1.0,
+      "covered_by": true,
+      "remainder": ""
+    },
+    {
+      "a": "alamat",
+      "b": "Alamat 2",
+      "similarity": 0.6666666666666666,
+      "coverage": 1.0,
+      "label_coverage": 0.5,
+      "covered_by": true,
+      "remainder": ""
+    },
+    {
+      "a": "company",
+      "b": "Company / Instansi",
+      "similarity": 1.0,
+      "coverage": 1.0,
+      "label_coverage": 1.0,
+      "covered_by": true,
+      "remainder": ""
+    },
+    {
+      "a": "ticket_number",
+      "b": "Ticket No. / No. Tiket",
+      "similarity": 1.0,
+      "coverage": 1.0,
+      "label_coverage": 1.0,
+      "covered_by": true,
+      "remainder": ""
+    },
+    {
+      "a": "attendee",
+      "b": "Attendee / Peserta",
+      "similarity": 1.0,
+      "coverage": 1.0,
+      "label_coverage": 1.0,
+      "covered_by": true,
+      "remainder": ""
+    },
+    {
+      "a": "sender name",
+      "b": "Name",
+      "similarity": 0.6666666666666666,
+      "coverage": 0.5,
+      "label_coverage": 1.0,
+      "covered_by": false,
+      "remainder": "sender"
+    },
+    {
+      "a": "receiver phone",
+      "b": "Phone",
+      "similarity": 0.6666666666666666,
+      "coverage": 0.5,
+      "label_coverage": 1.0,
+      "covered_by": false,
+      "remainder": "receiver"
+    },
+    {
+      "a": "name",
+      "b": "Name",
+      "similarity": 1.0,
+      "coverage": 1.0,
+      "label_coverage": 1.0,
+      "covered_by": true,
+      "remainder": ""
+    },
+    {
+      "a": "dose",
+      "b": "vaccine dose",
+      "similarity": 0.6666666666666666,
+      "coverage": 1.0,
+      "label_coverage": 0.5,
+      "covered_by": true,
+      "remainder": ""
+    },
+    {
+      "a": "batch",
+      "b": "Batch No.",
+      "similarity": 0.6666666666666666,
+      "coverage": 1.0,
+      "label_coverage": 0.5,
+      "covered_by": true,
+      "remainder": ""
+    },
+    {
+      "a": "invoice_date",
+      "b": "Tanggal",
+      "similarity": 0.6666666666666666,
+      "coverage": 0.5,
+      "label_coverage": 1.0,
+      "covered_by": false,
+      "remainder": "invoice"
+    },
+    {
+      "a": "subtotal",
+      "b": "Sub-Total",
+      "similarity": 1.0,
+      "coverage": 1.0,
+      "label_coverage": 1.0,
+      "covered_by": true,
+      "remainder": ""
+    },
+    {
+      "a": "email",
+      "b": "E-Mail",
+      "similarity": 1.0,
+      "coverage": 1.0,
+      "label_coverage": 1.0,
+      "covered_by": true,
+      "remainder": ""
+    },
+    {
+      "a": "email",
+      "b": "e mail",
+      "similarity": 1.0,
+      "coverage": 1.0,
+      "label_coverage": 1.0,
+      "covered_by": true,
+      "remainder": ""
+    },
+    {
+      "a": "alamat",
+      "b": "Alamat́",
+      "similarity": 1.0,
+      "coverage": 1.0,
+      "label_coverage": 1.0,
+      "covered_by": true,
+      "remainder": ""
+    },
+    {
+      "a": "perusahaan",
+      "b": "Perusahan",
+      "similarity": 1.0,
+      "coverage": 1.0,
+      "label_coverage": 1.0,
+      "covered_by": true,
+      "remainder": ""
+    },
+    {
+      "a": "perusahaan",
+      "b": "Perusahn",
+      "similarity": 1.0,
+      "coverage": 1.0,
+      "label_coverage": 1.0,
+      "covered_by": true,
+      "remainder": ""
+    },
+    {
+      "a": "perusahaan",
+      "b": "Perusah",
+      "similarity": 0.0,
+      "coverage": 0.0,
+      "label_coverage": 0.0,
+      "covered_by": false,
+      "remainder": "perusahaan"
+    },
+    {
+      "a": "tanggal",
+      "b": "Tangga",
+      "similarity": 1.0,
+      "coverage": 1.0,
+      "label_coverage": 1.0,
+      "covered_by": true,
+      "remainder": ""
+    },
+    {
+      "a": "tanggal",
+      "b": "Tangg",
+      "similarity": 0.0,
+      "coverage": 0.0,
+      "label_coverage": 0.0,
+      "covered_by": false,
+      "remainder": "tanggal"
+    },
+    {
+      "a": "kewarganegaraan",
+      "b": "kewarganegaran",
+      "similarity": 1.0,
+      "coverage": 1.0,
+      "label_coverage": 1.0,
+      "covered_by": true,
+      "remainder": ""
+    },
+    {
+      "a": "kewarganegaraan",
+      "b": "kewargnegarn",
+      "similarity": 0.0,
+      "coverage": 0.0,
+      "label_coverage": 0.0,
+      "covered_by": false,
+      "remainder": "kewarganegaraan"
+    },
+    {
+      "a": "nama_lengkap",
+      "b": "Nama",
+      "similarity": 0.8695652173913044,
+      "coverage": 0.7692307692307692,
+      "label_coverage": 1.0,
+      "covered_by": false,
+      "remainder": "lengkap"
+    },
+    {
+      "a": "nama_lengkap",
+      "b": "Nama Lengkap",
+      "similarity": 1.0,
+      "coverage": 1.0,
+      "label_coverage": 1.0,
+      "covered_by": true,
+      "remainder": ""
+    },
+    {
+      "a": "sender_name",
+      "b": "Sender / Pengirim Name",
+      "similarity": 1.0,
+      "coverage": 1.0,
+      "label_coverage": 1.0,
+      "covered_by": true,
+      "remainder": ""
+    },
+    {
+      "a": "company",
+      "b": "Company / Instansi",
+      "similarity": 1.0,
+      "coverage": 1.0,
+      "label_coverage": 1.0,
+      "covered_by": true,
+      "remainder": ""
+    },
+    {
+      "a": "strasse",
+      "b": "Straße",
+      "similarity": 1.0,
+      "coverage": 1.0,
+      "label_coverage": 1.0,
+      "covered_by": true,
+      "remainder": ""
+    },
+    {
+      "a": "nama",
+      "b": "Ｎａｍａ",
+      "similarity": 1.0,
+      "coverage": 1.0,
+      "label_coverage": 1.0,
+      "covered_by": true,
+      "remainder": ""
+    },
+    {
+      "a": "total_jumlah",
+      "b": "Total",
+      "similarity": 0.6666666666666666,
+      "coverage": 0.5,
+      "label_coverage": 1.0,
+      "covered_by": false,
+      "remainder": "jumlah"
+    },
+    {
+      "a": "qty",
+      "b": "Total",
+      "similarity": 0.0,
+      "coverage": 0.0,
+      "label_coverage": 0.0,
+      "covered_by": false,
+      "remainder": "qty"
+    },
+    {
+      "a": "jumlah",
+      "b": "Total",
+      "similarity": 1.0,
+      "coverage": 1.0,
+      "label_coverage": 1.0,
+      "covered_by": true,
+      "remainder": ""
+    },
+    {
+      "a": "receiver_name",
+      "b": "To Name",
+      "similarity": 1.0,
+      "coverage": 1.0,
+      "label_coverage": 1.0,
+      "covered_by": true,
+      "remainder": ""
+    },
+    {
+      "a": "sender_name",
+      "b": "From Name",
+      "similarity": 1.0,
+      "coverage": 1.0,
+      "label_coverage": 1.0,
+      "covered_by": true,
+      "remainder": ""
+    },
+    {
+      "a": "start_date",
+      "b": "From Date",
+      "similarity": 1.0,
+      "coverage": 1.0,
+      "label_coverage": 1.0,
+      "covered_by": true,
+      "remainder": ""
+    },
+    {
+      "a": "end_date",
+      "b": "Until Date",
+      "similarity": 1.0,
+      "coverage": 1.0,
+      "label_coverage": 1.0,
+      "covered_by": true,
+      "remainder": ""
+    },
+    {
+      "a": "lahir",
+      "b": "blrh",
+      "similarity": 0.0,
+      "coverage": 0.0,
+      "label_coverage": 0.0,
+      "covered_by": false,
+      "remainder": "lahir"
+    },
+    {
+      "a": "lahir",
+      "b": "blrtg",
+      "similarity": 0.0,
+      "coverage": 0.0,
+      "label_coverage": 0.0,
+      "covered_by": false,
+      "remainder": "lahir"
+    },
+    {
+      "a": "lahir",
+      "b": "blrth",
+      "similarity": 1.0,
+      "coverage": 1.0,
+      "label_coverage": 1.0,
+      "covered_by": true,
+      "remainder": ""
+    },
+    {
+      "a": "blrth",
+      "b": "lahir",
+      "similarity": 0.0,
+      "coverage": 0.0,
+      "label_coverage": 0.0,
+      "covered_by": false,
+      "remainder": "blrth"
+    }
+  ],
+  "alternatives": [
+    {
+      "input": "Tempat/Tgl Lahir",
+      "alternatives": [
+        "Tempat/Tgl Lahir"
+      ]
+    },
+    {
+      "input": "Company / Instansi",
+      "alternatives": [
+        "Company / Instansi",
+        "Company",
+        "Instansi"
+      ]
+    },
+    {
+      "input": "Ticket No. / No. Tiket",
+      "alternatives": [
+        "Ticket No. / No. Tiket",
+        "Ticket No.",
+        "No. Tiket"
+      ]
+    },
+    {
+      "input": "A / B / C",
+      "alternatives": [
+        "A / B / C",
+        "A",
+        "B",
+        "C"
+      ]
+    },
+    {
+      "input": "A  /  ",
+      "alternatives": [
+        "A  /  "
+      ]
+    },
+    {
+      "input": " / B",
+      "alternatives": [
+        " / B"
+      ]
+    },
+    {
+      "input": "A / B",
+      "alternatives": [
+        "A / B",
+        "A",
+        "B"
+      ]
+    },
+    {
+      "input": "Single",
+      "alternatives": [
+        "Single"
+      ]
+    },
+    {
+      "input": "",
+      "alternatives": [
+        ""
+      ]
+    },
+    {
+      "input": "A/ B",
+      "alternatives": [
+        "A/ B"
+      ]
+    },
+    {
+      "input": "A /B",
+      "alternatives": [
+        "A /B"
+      ]
+    }
+  ],
+  "telephone": [
+    {
+      "field_name": "phone",
+      "is_telephone": true
+    },
+    {
+      "field_name": "no_hp",
+      "is_telephone": true
+    },
+    {
+      "field_name": "receiver_phone",
+      "is_telephone": true
+    },
+    {
+      "field_name": "whatsapp",
+      "is_telephone": true
+    },
+    {
+      "field_name": "wa_number",
+      "is_telephone": true
+    },
+    {
+      "field_name": "fax",
+      "is_telephone": true
+    },
+    {
+      "field_name": "faks_kantor",
+      "is_telephone": true
+    },
+    {
+      "field_name": "telepon",
+      "is_telephone": true
+    },
+    {
+      "field_name": "telp",
+      "is_telephone": true
+    },
+    {
+      "field_name": "mobile_no",
+      "is_telephone": true
+    },
+    {
+      "field_name": "handphone",
+      "is_telephone": true
+    },
+    {
+      "field_name": "ponsel",
+      "is_telephone": true
+    },
+    {
+      "field_name": "email",
+      "is_telephone": false
+    },
+    {
+      "field_name": "nama",
+      "is_telephone": false
+    },
+    {
+      "field_name": "alamat",
+      "is_telephone": false
+    },
+    {
+      "field_name": "hp_model",
+      "is_telephone": true
+    },
+    {
+      "field_name": "",
+      "is_telephone": false
+    }
+  ]
+}

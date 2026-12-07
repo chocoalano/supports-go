@@ -1,0 +1,314 @@
+[
+ {
+  "body": "",
+  "error": "Expecting value",
+  "pos": 0
+ },
+ {
+  "body": "IA==",
+  "error": "Expecting value",
+  "pos": 1
+ },
+ {
+  "body": "ew==",
+  "error": "Expecting property name enclosed in double quotes",
+  "pos": 1
+ },
+ {
+  "body": "fQ==",
+  "error": "Expecting value",
+  "pos": 0
+ },
+ {
+  "body": "Ww==",
+  "error": "Expecting value",
+  "pos": 1
+ },
+ {
+  "body": "XQ==",
+  "error": "Expecting value",
+  "pos": 0
+ },
+ {
+  "body": "e10=",
+  "error": "Expecting property name enclosed in double quotes",
+  "pos": 1
+ },
+ {
+  "body": "W30=",
+  "error": "Expecting value",
+  "pos": 1
+ },
+ {
+  "body": "bnVs",
+  "error": "Expecting value",
+  "pos": 0
+ },
+ {
+  "body": "dHJ1",
+  "error": "Expecting value",
+  "pos": 0
+ },
+ {
+  "body": "ZmFscw==",
+  "error": "Expecting value",
+  "pos": 0
+ },
+ {
+  "body": "eA==",
+  "error": "Expecting value",
+  "pos": 0
+ },
+ {
+  "body": "J2En",
+  "error": "Expecting value",
+  "pos": 0
+ },
+ {
+  "body": "eydhJzogMX0=",
+  "error": "Expecting property name enclosed in double quotes",
+  "pos": 1
+ },
+ {
+  "body": "e2E6IDF9",
+  "error": "Expecting property name enclosed in double quotes",
+  "pos": 1
+ },
+ {
+  "body": "eyJhIg==",
+  "error": "Expecting ':' delimiter",
+  "pos": 4
+ },
+ {
+  "body": "eyJhIjo=",
+  "error": "Expecting value",
+  "pos": 5
+ },
+ {
+  "body": "eyJhIiAxfQ==",
+  "error": "Expecting ':' delimiter",
+  "pos": 5
+ },
+ {
+  "body": "eyJhIjogfQ==",
+  "error": "Expecting value",
+  "pos": 6
+ },
+ {
+  "body": "eyJhIjogMQ==",
+  "error": "Expecting ',' delimiter",
+  "pos": 7
+ },
+ {
+  "body": "eyJhIjogMSAiYiI6IDJ9",
+  "error": "Expecting ',' delimiter",
+  "pos": 8
+ },
+ {
+  "body": "eyJhIjogMSx9",
+  "error": "Expecting property name enclosed in double quotes",
+  "pos": 8
+ },
+ {
+  "body": "eyJhIjogMSwsfQ==",
+  "error": "Expecting property name enclosed in double quotes",
+  "pos": 8
+ },
+ {
+  "body": "eyx9",
+  "error": "Expecting property name enclosed in double quotes",
+  "pos": 1
+ },
+ {
+  "body": "WzE=",
+  "error": "Expecting ',' delimiter",
+  "pos": 2
+ },
+ {
+  "body": "WzEs",
+  "error": "Expecting value",
+  "pos": 3
+ },
+ {
+  "body": "WzEsXQ==",
+  "error": "Expecting value",
+  "pos": 3
+ },
+ {
+  "body": "WywxXQ==",
+  "error": "Expecting value",
+  "pos": 1
+ },
+ {
+  "body": "WzEgMl0=",
+  "error": "Expecting ',' delimiter",
+  "pos": 3
+ },
+ {
+  "body": "ImFiYw==",
+  "error": "Unterminated string starting at",
+  "pos": 0
+ },
+ {
+  "body": "ImFceCI=",
+  "error": "Invalid \\escape",
+  "pos": 2
+ },
+ {
+  "body": "Ilx1MTIi",
+  "error": "Invalid \\uXXXX escape",
+  "pos": 2
+ },
+ {
+  "body": "Ilx1MTIzZyI=",
+  "error": "Invalid \\uXXXX escape",
+  "pos": 2
+ },
+ {
+  "body": "Ilw=",
+  "error": "Unterminated string starting at",
+  "pos": 0
+ },
+ {
+  "body": "ImEJYiI=",
+  "error": "Invalid control character at",
+  "pos": 2
+ },
+ {
+  "body": "ImEKYiI=",
+  "error": "Invalid control character at",
+  "pos": 2
+ },
+ {
+  "body": "MDE=",
+  "error": "Extra data",
+  "pos": 1
+ },
+ {
+  "body": "MS4=",
+  "error": "Extra data",
+  "pos": 1
+ },
+ {
+  "body": "LjU=",
+  "error": "Expecting value",
+  "pos": 0
+ },
+ {
+  "body": "KzE=",
+  "error": "Expecting value",
+  "pos": 0
+ },
+ {
+  "body": "LQ==",
+  "error": "Expecting value",
+  "pos": 0
+ },
+ {
+  "body": "LSAx",
+  "error": "Expecting value",
+  "pos": 0
+ },
+ {
+  "body": "MWU=",
+  "error": "Extra data",
+  "pos": 1
+ },
+ {
+  "body": "MSAx",
+  "error": "Extra data",
+  "pos": 2
+ },
+ {
+  "body": "e30ge30=",
+  "error": "Extra data",
+  "pos": 3
+ },
+ {
+  "body": "eyJhIjogMX0geA==",
+  "error": "Extra data",
+  "pos": 9
+ },
+ {
+  "body": "Ly8gYwp7fQ==",
+  "error": "Expecting value",
+  "pos": 0
+ },
+ {
+  "body": "ICAJDQogeyJhIjogWzEsIDIuNWUzLCAtMCwgdHJ1ZSwgZmFsc2UsIG51bGxdfSAK",
+  "value": "{\"a\": [1, 2500.0, 0, true, false, null]}"
+ },
+ {
+  "body": "TmFO",
+  "value": "NaN"
+ },
+ {
+  "body": "SW5maW5pdHk=",
+  "value": "Infinity"
+ },
+ {
+  "body": "LUluZmluaXR5",
+  "value": "-Infinity"
+ },
+ {
+  "body": "W25hbl0=",
+  "error": "Expecting value",
+  "pos": 1
+ },
+ {
+  "body": "IsOp8J+YgCI=",
+  "value": "\"\\u00e9\\ud83d\\ude00\""
+ },
+ {
+  "body": "Ilx1MDBlOVx1ZDgzZFx1ZGUwMCI=",
+  "value": "\"\\u00e9\\ud83d\\ude00\""
+ },
+ {
+  "body": "eyLDqSI6ICLDqSIsICJ4IsOpfQ==",
+  "error": "Expecting ':' delimiter",
+  "pos": 14
+ },
+ {
+  "body": "eyJ0ZXh0IjogIsOpIiB4",
+  "error": "Expecting ',' delimiter",
+  "pos": 13
+ },
+ {
+  "body": "77u/e30=",
+  "value": "{}"
+ },
+ {
+  "body": "wqB7fQ==",
+  "error": "Expecting value",
+  "pos": 0
+ },
+ {
+  "body": "eyJiIjogMSwgImEiOiAyLCAiYiI6IDN9",
+  "value": "{\"b\": 3, \"a\": 2}"
+ },
+ {
+  "body": "IlwvXGJcZlxuXHJcdFwiXFwi",
+  "value": "\"/\\b\\f\\n\\r\\t\\\"\\\\\""
+ },
+ {
+  "body": "eyJhIjogeyJiIjogW3siYyI6IDEsfV19fQ==",
+  "error": "Expecting property name enclosed in double quotes",
+  "pos": 21
+ },
+ {
+  "body": "eyJhIjogIv8ifQ==",
+  "unreadable": true
+ },
+ {
+  "body": "//57AH0A",
+  "value": "{}"
+ },
+ {
+  "body": "ewAiAGEAIgA6ACAAMQB9AA==",
+  "value": "{\"a\": 1}"
+ },
+ {
+  "body": "//4AAHsAAAAiAAAAYQAAACIAAAA6AAAAIAAAADEAAAB9AAAA",
+  "value": "{\"a\": 1}"
+ }
+]
