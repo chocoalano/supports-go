@@ -113,6 +113,8 @@ jobs:
           if-no-files-found: error
       - name: compare with the Python libraries and test with the native engines
         run: ./scripts/ci/test_linux_native.sh "$PWD/.opencv" "$PWD/.ffmpeg" "$PWD/.sdks" "$PWD/dist/fsa-linux-x64"
+      - if: failure() && hashFiles('.opencv/**') != ''
+        run: ./scripts/ci/deskew_paths.sh "$PWD/.opencv"
 
   windows:
     name: face package (Windows)
@@ -173,5 +175,7 @@ jobs:
           ./scripts/ci/run.sh models ./scripts/ci/get_models.sh
           . scripts/ci/opencv_env.sh "$PWD/.opencv"
           ./scripts/ci/run.sh vet go vet -tags "$FSA_GO_TAGS" ./...
-          # Not internal/fields: see the Ubuntu face job.
+          # Not internal/fields: its end-to-end test needs the PDF worker, which is not built for Windows.
           ./scripts/ci/run.sh test go test -tags "$FSA_GO_TAGS" -count=1 $(go list ./... | grep -v '/internal/fields$')
+      - if: failure() && hashFiles('.opencv/**') != ''
+        run: ./scripts/ci/deskew_paths.sh "$PWD/.opencv"

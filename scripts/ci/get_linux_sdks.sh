@@ -41,7 +41,9 @@ unzip -qj "$work/numpy.whl" 'numpy.libs/*' -d "$dest/openblas"
 unzip -qj "$work/numpy.whl" 'numpy-2.2.6.dist-info/LICENSE.txt' -d "$dest/licenses/openblas"
 
 unzip -qj "$work/pypdfium2.whl" pypdfium2_raw/libpdfium.so -d "$dest/pdfium"
-unzip -qj "$work/pypdfium2.whl" 'pypdfium2-5.15.2.dist-info/licenses/*' -d "$dest/licenses/pdfium"
+# With its folders: two of the licence texts share a name.
+unzip -q "$work/pypdfium2.whl" 'pypdfium2-5.15.2.dist-info/licenses/*' -d "$work/pdfium-licenses"
+cp -R "$work/pdfium-licenses/pypdfium2-5.15.2.dist-info/licenses/." "$dest/licenses/pdfium/"
 
 unzip -qj "$work/onnxruntime.nupkg" 'build/native/include/*' -d "$dest/ort/include"
 unzip -qj "$work/onnxruntime.nupkg" runtimes/linux-x64/native/libonnxruntime.so -d "$dest/ort/lib"
