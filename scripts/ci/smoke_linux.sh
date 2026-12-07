@@ -16,8 +16,9 @@ sha256sum -c SHA256SUMS --quiet
 ./install-deps.sh >/tmp/apt.log 2>&1 || { tail -n 20 /tmp/apt.log; exit 1; }
 if command -v python3 >/dev/null; then echo "note: this image already has python3"; fi
 
-for file in bin/* native/* lib/*; do
-  if ldd "$file" 2>/dev/null | grep 'not found'; then echo "missing library for $file" >&2; exit 1; fi
+# Every program, with all it pulls in. (A library asked about alone is not told where to look.)
+for program in bin/fsa bin/ffmpeg bin/ffprobe native/fsa-*; do
+  if ldd "$program" | grep 'not found'; then echo "missing library for $program" >&2; exit 1; fi
 done
 
 [ -z "$cache" ] || cp -R "$cache/." models/

@@ -44,7 +44,7 @@ jobs:
           go-version-file: go.mod
       - run: |
           sudo apt-get update
-          sudo apt-get install -y ninja-build nasm nlohmann-json3-dev zlib1g-dev libmp3lame-dev tesseract-ocr \
+          sudo apt-get install -y ninja-build nasm patchelf nlohmann-json3-dev zlib1g-dev libmp3lame-dev tesseract-ocr \
             libavcodec-dev libavformat-dev libavutil-dev libswscale-dev
       # Each is saved right after it is made, so that a later failing step does not cost the next run.
       - id: opencv

@@ -4,7 +4,7 @@
 #
 #   ./scripts/ci/package_linux.sh <opencv-prefix> <ffmpeg-prefix> <sdks> <out-dir>
 #
-# bin/native must already hold the helpers (build_helpers_linux.sh).
+# bin/native must already hold the helpers (build_helpers_linux.sh). Needs: patchelf
 set -euo pipefail
 
 opencv="$1" ffmpeg="$2" sdks="$3" out="$4"
@@ -27,6 +27,13 @@ go build -tags "$FSA_GO_TAGS" -trimpath \
   -o "$pkg/bin/fsa" ./cmd/fsa
 
 cp -a "$libdir"/libopencv_*.so* "$pkg/lib/"
+# As built they look for each other in the build folder.
+# shellcheck disable=SC2016
+find "$pkg/lib" -type f -exec patchelf --set-rpath '$ORIGIN' {} +
+if ldd "$pkg/bin/fsa" | grep libopencv | grep -vF "$pkg"; then
+  echo "the binary would load OpenCV from outside the package" >&2
+  exit 1
+fi
 cp -a bin/native/. "$pkg/native/"
 rm -f "$pkg/native/SHA256SUMS"
 cp "$ffmpeg/bin/ffmpeg" "$ffmpeg/bin/ffprobe" "$pkg/bin/"
