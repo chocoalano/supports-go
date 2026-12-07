@@ -73,6 +73,7 @@ func wav(t *testing.T) string {
 
 func scripted(t *testing.T, body string) (*NativeSTT, string) {
 	t.Helper()
+	needsPOSIXShell(t)
 	dir := t.TempDir()
 	helper := filepath.Join(dir, "helper.sh")
 	starts := filepath.Join(dir, "starts")

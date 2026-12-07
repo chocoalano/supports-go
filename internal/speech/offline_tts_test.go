@@ -17,7 +17,6 @@ import (
 	"strconv"
 	"strings"
 	"sync"
-	"syscall"
 	"testing"
 	"time"
 
@@ -182,6 +181,7 @@ func TestProsodyAndMP3Helpers(t *testing.T) {
 }
 
 func TestOfflineTTSReadinessAndChecksumGate(t *testing.T) {
+	needsPOSIXShell(t)
 	tmp := t.TempDir()
 	fakeBin := filepath.Join(tmp, "fake-tts")
 	if err := os.WriteFile(fakeBin, []byte("#!/bin/sh\nexit 0\n"), 0o755); err != nil {
@@ -273,6 +273,7 @@ func TestOfflineTTSReadinessAndChecksumGate(t *testing.T) {
 }
 
 func TestOfflineTTSTimeoutCancelReapAndSafeEnv(t *testing.T) {
+	needsPOSIXShell(t)
 	tmp := t.TempDir()
 	modelDir := filepath.Join(tmp, "models")
 	if err := os.MkdirAll(filepath.Join(modelDir, "id_ID-test"), 0o755); err != nil {
@@ -377,8 +378,8 @@ func TestOfflineTTSTimeoutCancelReapAndSafeEnv(t *testing.T) {
 	// Verify child and grandchild are gone (ESRCH)
 	time.Sleep(100 * time.Millisecond)
 	for _, pid := range pids {
-		if err := syscall.Kill(pid, 0); !errors.Is(err, syscall.ESRCH) {
-			t.Fatalf("process %d still alive after process-group kill (err=%v)", pid, err)
+		if !processGone(pid) {
+			t.Fatalf("process %d still alive after process-group kill", pid)
 		}
 	}
 }

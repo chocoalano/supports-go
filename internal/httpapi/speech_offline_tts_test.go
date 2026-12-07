@@ -7,7 +7,6 @@ import (
 	"encoding/binary"
 	"encoding/hex"
 	"encoding/json"
-	"errors"
 	"fmt"
 	"io"
 	"log/slog"
@@ -20,7 +19,6 @@ import (
 	"strconv"
 	"strings"
 	"sync"
-	"syscall"
 	"testing"
 	"time"
 
@@ -177,6 +175,7 @@ func postSynthesize(h http.Handler, key string, body any) *httptest.ResponseReco
 }
 
 func TestSpeechOfflineTTSHTTPValidationAndErrors(t *testing.T) {
+	needsPOSIXShell(t)
 	tmp := t.TempDir()
 	fakeBin := filepath.Join(tmp, "fake-tts")
 	_ = os.WriteFile(fakeBin, []byte("#!/bin/sh\nsleep 10\n"), 0o755)
@@ -319,8 +318,8 @@ func TestSpeechOfflineTTSHTTPValidationAndErrors(t *testing.T) {
 	}
 	time.Sleep(100 * time.Millisecond)
 	for _, pid := range pids {
-		if err := syscall.Kill(pid, 0); !errors.Is(err, syscall.ESRCH) {
-			t.Fatalf("child pid %d survived HTTP cancellation (err=%v)", pid, err)
+		if !processGone(pid) {
+			t.Fatalf("child pid %d survived HTTP cancellation", pid)
 		}
 	}
 }

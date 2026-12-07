@@ -142,6 +142,7 @@ func TestOCRLanguagesAreDeduplicatedAndTheResponseIsBounded(t *testing.T) {
 
 // S2-06: a reading that runs out of time is a 504 that says how long it had, not a 500.
 func TestOCRDeadlineIs504(t *testing.T) {
+	needsPOSIXShell(t)
 	dir := t.TempDir()
 	script := func(name, body string) string {
 		path := filepath.Join(dir, name)

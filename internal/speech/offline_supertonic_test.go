@@ -24,6 +24,7 @@ var supertonicFiles = []string{
 // it is sent. Only the process boundary is faked; the model itself is covered natively.
 func fakeSupertonic(t *testing.T, voices ...string) (*config.TTSSettings, string) {
 	t.Helper()
+	needsPOSIXShell(t)
 	tmp := t.TempDir()
 	dir := filepath.Join(tmp, "models", "supertonic-3")
 	if err := os.MkdirAll(dir, 0o755); err != nil {

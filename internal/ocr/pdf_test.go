@@ -8,7 +8,6 @@ import (
 	"path/filepath"
 	"strconv"
 	"strings"
-	"syscall"
 	"testing"
 	"time"
 
@@ -18,6 +17,7 @@ import (
 
 func fakeWorker(t *testing.T, body string) (*config.OCRSettings, string) {
 	t.Helper()
+	needsPOSIXShell(t)
 	dir := t.TempDir()
 	worker := filepath.Join(dir, "worker")
 	if err := os.WriteFile(worker, []byte("#!/bin/sh\n"+body), 0o700); err != nil {
@@ -107,7 +107,7 @@ func gone(t *testing.T, file string) bool {
 		t.Fatal(err)
 	}
 	for deadline := time.Now().Add(5 * time.Second); time.Now().Before(deadline); time.Sleep(20 * time.Millisecond) {
-		if syscall.Kill(pid, 0) != nil {
+		if processGone(pid) {
 			return true
 		}
 	}
