@@ -412,6 +412,11 @@ func TestOfflineTTSNativeSynthesisIDAndEN(t *testing.T) {
 		Timeout:   30 * time.Second,
 		MaxOutput: 10 << 20,
 	}
+	// These Piper voices are not shipped (their licence terms are unresolved), so a host built from
+	// the package's model list does not have them; the Supertonic voices have their own tests.
+	if _, err := os.Stat(filepath.Join(modelDir, "id_ID-news_tts-medium")); errors.Is(err, os.ErrNotExist) {
+		t.Skip("the Piper voices are not provisioned in " + modelDir)
+	}
 	p := NewOfflineTTS(cfg)
 	if r := p.Ready(); r != "" {
 		t.Fatalf("OfflineTTS not ready: %s", r)

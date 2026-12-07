@@ -54,6 +54,7 @@ Third-party components in this package. This list is not a legal review.
 CTranslate2 4.8.2    MIT; this build links Intel oneMKL (Intel Simplified Software License)
                      https://github.com/OpenNMT/CTranslate2
 OpenBLAS (NumPy)     BSD-3-Clause; libgfortran/libquadmath under the GCC runtime terms
+Intel SVML (NumPy)   BSD-3-Clause; one log10 routine inside fsa-stt-helper
 ONNX Runtime         MIT (1.29.0 for speech-to-text; the copy inside sherpa-onnx for speech output)
 sherpa-onnx 2.0.3    Apache-2.0  https://github.com/k2-fsa/sherpa-onnx
 PDFium               BSD-3-Clause / Apache-2.0

@@ -28,9 +28,13 @@ fetch numpy.whl "$pypi/8c/3d/1e1db36cfd41f895d266b103df00ca5b3cbe965184df824dec5
 fetch pypdfium2.whl "$pypi/c8/e5/2e668bc1bc6fe22f9006694b5571a2dd2c9b874d6a21d16ee839c8f7f6ea/pypdfium2-5.15.2-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.whl"
 fetch onnxruntime.nupkg https://api.nuget.org/v3-flatcontainer/microsoft.ml.onnxruntime/1.29.0/microsoft.ml.onnxruntime.1.29.0.nupkg
 fetch sherpa.tar.bz2 https://github.com/k2-fsa/sherpa-onnx/releases/download/v2.0.3/sherpa-onnx-v2.0.3-linux-x64-shared.tar.bz2
+# The log10 NumPy 2.2.6 itself uses on CPUs with AVX-512 (its SVML submodule, at its commit).
+svml=https://raw.githubusercontent.com/numpy/SVML/32bf2a98420762a63ab418aaa0a7d6e17eb9627a
+fetch svml_z0_log10_s_la.s "$svml/linux/avx512/svml_z0_log10_s_la.s"
+fetch svml-LICENSE "$svml/LICENSE"
 
-rm -rf "$dest"/{ct2,openblas,pdfium,ort,sherpa,licenses}
-mkdir -p "$dest"/{ct2/lib,openblas,pdfium,ort/{include,lib},sherpa,licenses/{pdfium,openblas}}
+rm -rf "$dest"/{ct2,openblas,pdfium,ort,sherpa,svml,licenses}
+mkdir -p "$dest"/{ct2/lib,openblas,pdfium,ort/{include,lib},sherpa,svml,licenses/{pdfium,openblas}}
 
 unzip -qj "$work/ct2.whl" 'ctranslate2.libs/*' -d "$dest/ct2/lib"
 tar -xzf "$work/ct2-source.tar.gz" -C "$work"
@@ -55,5 +59,8 @@ cp "$work/ort-license/LICENSE" "$dest/licenses/LICENSE.onnxruntime"
 cp "$work/ort-license/ThirdPartyNotices.txt" "$dest/licenses/NOTICES.onnxruntime.txt"
 
 tar -xjf "$work/sherpa.tar.bz2" -C "$dest/sherpa" --strip-components=1
+
+cp "$work/svml_z0_log10_s_la.s" "$dest/svml/"
+cp "$work/svml-LICENSE" "$dest/licenses/LICENSE.numpy-svml"
 
 echo "native libraries in $dest"

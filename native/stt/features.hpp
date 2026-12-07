@@ -29,6 +29,12 @@ void scipy_cblas_sgemm64_(int order, int trans_a, int trans_b, int64_t m, int64_
 }
 #endif
 
+#ifdef FSA_NUMPY_SVML
+#include <immintrin.h>
+// Intel's SVML log10 as NumPy carries it, assembled in from svml_z0_log10_s_la.s.
+extern "C" __m512 __svml_log10f16(__m512);
+#endif
+
 namespace fsa {
 
 constexpr int kSampleRate = 16000;
@@ -37,6 +43,29 @@ constexpr int kHop = 160;
 constexpr int kNMels = 80;
 
 // -------------------------------------------------------------- log-mel features
+
+#ifdef FSA_NUMPY_SVML
+__attribute__((target("avx512f"))) inline void log10_svml(float* values, size_t n) {
+  for (size_t i = 0; i < n; i += 16) {
+    const size_t left = n - i;
+    const __mmask16 used = left >= 16 ? __mmask16(0xFFFF) : __mmask16((1u << left) - 1);
+    const __m512 in = _mm512_mask_loadu_ps(_mm512_set1_ps(1.f), used, values + i);
+    _mm512_mask_storeu_ps(values + i, used, __svml_log10f16(in));
+  }
+}
+#endif
+
+// np.log10 of float32, in place. It depends on the CPU: with AVX-512 (SKX) NumPy calls SVML,
+// whose last bit often differs from libm's, and otherwise libm.
+inline void log10_as_numpy(float* values, size_t n) {
+#ifdef FSA_NUMPY_SVML
+  static const bool skx = __builtin_cpu_supports("avx512f") && __builtin_cpu_supports("avx512cd") &&
+                          __builtin_cpu_supports("avx512vl") && __builtin_cpu_supports("avx512bw") &&
+                          __builtin_cpu_supports("avx512dq");
+  if (skx) return log10_svml(values, n);
+#endif
+  for (size_t i = 0; i < n; ++i) values[i] = std::log10(values[i]);
+}
 
 // faster_whisper.feature_extractor.FeatureExtractor, float32 throughout as in NumPy.
 class FeatureExtractor {
@@ -149,11 +178,10 @@ class FeatureExtractor {
         out[size_t(m) * used + f] = acc;
       }
 #endif
+    for (auto& v : out) v = std::max(v, 1e-10f);
+    log10_as_numpy(out.data(), out.size());
     float max_log = -INFINITY;
-    for (auto& v : out) {
-      v = std::log10(std::max(v, 1e-10f));
-      max_log = std::max(max_log, v);
-    }
+    for (auto v : out) max_log = std::max(max_log, v);
     const float floor_v = max_log - 8.0f;
     for (auto& v : out) v = (std::max(v, floor_v) + 4.0f) / 4.0f;
     return out;

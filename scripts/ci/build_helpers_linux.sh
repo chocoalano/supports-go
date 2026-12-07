@@ -23,9 +23,9 @@ beside=(-Wl,--disable-new-dtags -Wl,-rpath,'$ORIGIN' -Wl,-rpath-link,"$out")
 
 stt() {
   cp -f "$sdks"/ct2/lib/* "$sdks"/openblas/* "$sdks/ort/lib/libonnxruntime.so.1" "$out/"
-  "$cxx" "${flags[@]}" -DFSA_CT2_VERSION=\"4.8.2\" -DFSA_NUMPY_OPENBLAS \
+  "$cxx" "${flags[@]}" -DFSA_CT2_VERSION=\"4.8.2\" -DFSA_NUMPY_OPENBLAS -DFSA_NUMPY_SVML \
     -I"$sdks/ct2/include" -I"$sdks/ort/include" -I"$root/native/stt" \
-    "$root/native/stt/main.cpp" -o "$out/fsa-stt-helper" "${beside[@]}" \
+    "$root/native/stt/main.cpp" "$sdks/svml/svml_z0_log10_s_la.s" -o "$out/fsa-stt-helper" "${beside[@]}" \
     -Wl,--no-as-needed "$out"/libctranslate2-*.so* "$out"/libgomp-*.so* "$out/libonnxruntime.so.1" \
     "$out"/libscipy_openblas64_-*.so -lz -lpthread
 }

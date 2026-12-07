@@ -9,6 +9,7 @@ package fields
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -47,8 +48,14 @@ func TestCorpusDocumentsEndToEnd(t *testing.T) {
 		dir = "testdata/session"
 	}
 	tesseract, settings := corpusTesseract(t)
+	cases := loadReplayCases(t, "testdata/engine_cases.json.gz")
+	// What one version of the engine saw says nothing about another's, confidences first of all:
+	// the Python service on such a host would not repeat the recording either.
+	if recorded, here := recordedEngine(t, cases[0].Response), tesseract.Version(context.Background()); recorded != here {
+		t.Skipf("the recordings were made with Tesseract %s; this host has %s", recorded, here)
+	}
 	ran, failed, rereads, looks := 0, 0, 0, 0
-	for _, c := range loadReplayCases(t, "testdata/engine_cases.json.gz") {
+	for _, c := range cases {
 		path, err := filepath.Abs(filepath.Join(dir, c.File))
 		if err != nil {
 			t.Fatal(err)
@@ -75,6 +82,21 @@ func TestCorpusDocumentsEndToEnd(t *testing.T) {
 		t.Errorf("%d of %d documents differ from the baseline", failed, ran)
 	}
 	t.Logf("%d documents read end to end (%d re-reads, %d glyph looks recorded)", ran, rereads, looks)
+}
+
+func recordedEngine(t *testing.T, response json.RawMessage) string {
+	t.Helper()
+	var answer struct {
+		Meta struct {
+			Document struct {
+				EngineVersion string `json:"engine_version"`
+			} `json:"document"`
+		} `json:"meta"`
+	}
+	if err := json.Unmarshal(response, &answer); err != nil || answer.Meta.Document.EngineVersion == "" {
+		t.Fatalf("the recording does not name its engine version: %v", err)
+	}
+	return answer.Meta.Document.EngineVersion
 }
 
 func endToEnd(t *testing.T, tesseract *ocr.Tesseract, settings *config.Settings, c *replayCase, path string) (diffs []string) {

@@ -14,8 +14,11 @@ import io
 import json
 import subprocess
 import sys
+import tempfile
 import urllib.request
 import uuid
+
+import numpy as np
 
 from faster_whisper import WhisperModel
 from faster_whisper.audio import decode_audio
@@ -54,6 +57,17 @@ def transcribe(url, key, audio, language):
                            f"multipart/form-data; boundary={boundary}"))
 
 
+def service_samples(audio):
+    """The samples as the service decodes them (internal/speech/decode.go)."""
+    with tempfile.NamedTemporaryFile(suffix=".mp3") as handle:
+        handle.write(audio)
+        handle.flush()
+        raw = subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-protocol_whitelist", "file,pipe", "-threads", "1",
+                              "-i", handle.name, "-vn", "-sn", "-dn", "-map", "0:a:0", "-ac", "1", "-ar", "16000",
+                              "-f", "s16le", "-"], check=True, capture_output=True).stdout
+    return np.frombuffer(raw, dtype=np.int16).astype(np.float32) / 32768.0
+
+
 def library(model, audio, language):
     segments, info = model.transcribe(decode_audio(io.BytesIO(audio)), language=language, beam_size=1, vad_filter=True)
     collected = [{"start": round(s.start, 3), "end": round(s.end, 3), "text": s.text.strip()} for s in segments]
@@ -79,6 +93,16 @@ def main():
     silence = subprocess.run(["ffmpeg", "-loglevel", "error", "-f", "lavfi", "-i", "anullsrc=r=16000:cl=mono",
                               "-t", "3", "-f", "mp3", "pipe:1"], check=True, capture_output=True).stdout
     recordings.append(("silence", "id", silence))
+
+    heard = []
+    for name, _, audio in recordings:
+        ours, theirs = service_samples(audio), decode_audio(io.BytesIO(audio))
+        if not np.array_equal(ours, theirs):
+            n = min(len(ours), len(theirs))
+            heard.append(f"{name[:40]}: {len(ours)} vs {len(theirs)} samples, "
+                         f"{int(np.count_nonzero(ours[:n] != theirs[:n]))} differ")
+    print(f"::notice title=STT decoded audio::{len(recordings) - len(heard)} of {len(recordings)} recordings decoded to "
+          f"the same samples" + "".join("%0A" + line for line in heard[:5]))
 
     compared, different = 0, []
     for name, language, audio in recordings:

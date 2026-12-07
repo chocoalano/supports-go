@@ -35,10 +35,26 @@ curl -fsS -o "$work/english.mp3" -H 'X-API-Key: ci-test-key' -H 'Content-Type: a
 kill "$server" 2>/dev/null
 wait "$server" 2>/dev/null
 
+blas_dir="$(cd "$sdks/openblas" && pwd)"
+blas="$(ls "$blas_dir"/libscipy_openblas64_-*.so)"
+link="-DFSA_NUMPY_OPENBLAS $blas -Wl,--disable-new-dtags -Wl,-rpath,$blas_dir"
+cpu="$(lscpu | sed -n 's/^Model name: *//p')"
+if grep -qw avx512f /proc/cpuinfo; then
+  # Both ways NumPy computes: this is the one run that can check the CPUs without AVX-512 too.
+  NPY_DISABLE_CPU_FEATURES=AVX512F "$work/venv/bin/python" scripts/gen_stt_feature_golden.py "$work/golden-libm" || failed=1
+  if FSA_FEATURES_GOLDEN_DIR="$work/golden-libm" FSA_FEATURES_BUILD_FLAGS="$link" \
+    go test -count=1 -run TestSTTFeaturesMatchPythonBaseline ./internal/speech >"$work/libm.log" 2>&1; then
+    echo "::notice title=STT features without AVX-512::identical to NumPy with AVX-512 switched off ($cpu)"
+  else
+    echo "::error title=STT features without AVX-512::$(grep -m6 features_parity "$work/libm.log" | cut -c1-200 | awk '{printf "%s%%0A", $0}')"
+    failed=1
+  fi
+fi
+echo "::notice title=CPU of this run::$cpu, AVX-512: $(grep -qw avx512f /proc/cpuinfo && echo yes || echo no)"
+
 "$work/venv/bin/python" scripts/gen_stt_feature_golden.py "$work/golden" || failed=1
-blas="$(ls "$sdks"/openblas/libscipy_openblas64_-*.so)"
 export FSA_FEATURES_GOLDEN_DIR="$work/golden"
-export FSA_FEATURES_BUILD_FLAGS="-DFSA_NUMPY_OPENBLAS $(cd "$sdks/openblas" && pwd)/$(basename "$blas") -Wl,--disable-new-dtags -Wl,-rpath,$(cd "$sdks/openblas" && pwd)"
+export FSA_FEATURES_BUILD_FLAGS="$link -DFSA_NUMPY_SVML $(cd "$sdks/svml" && pwd)/svml_z0_log10_s_la.s -Wl,-z,noexecstack"
 export FSA_STT_HELPER_E2E="$root/bin/native/fsa-stt-helper"
 export FSA_STT_MODEL_E2E="$root/models/stt/small"
 export FSA_STT_VAD_MODEL_E2E="$root/models/stt/small/silero_vad_v6.onnx"
