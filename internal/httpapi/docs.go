@@ -2,6 +2,7 @@ package httpapi
 
 import (
 	"embed"
+	"io"
 	"net/http"
 	"reflect"
 	"strings"
@@ -130,17 +131,30 @@ func (s *server) mountDocs() {
 			w.Header().Set("Location", "/demo")
 			w.WriteHeader(http.StatusTemporaryRedirect)
 		})
-		html, _ := webassets.ReadFile("webassets/demo.html")
-		page := string(html)
-		if cfg.APIPrefix != "/api/v1" {
-			page = strings.ReplaceAll(page, "/api/v1/", cfg.APIPrefix+"/")
+		// The page handles an API key: it runs only its own script and cannot be framed.
+		for _, f := range []struct{ route, name, ct string }{
+			{"GET /demo", "demo.html", "text/html; charset=utf-8"},
+			{"GET /demo/app.js", "demo.js", "text/javascript; charset=utf-8"},
+		} {
+			b, _ := webassets.ReadFile("webassets/" + f.name)
+			content := string(b)
+			if cfg.APIPrefix != "/api/v1" {
+				content = strings.ReplaceAll(content, "/api/v1/", cfg.APIPrefix+"/")
+			}
+			s.mux.HandleFunc(f.route, func(w http.ResponseWriter, r *http.Request) {
+				h := w.Header()
+				h.Set("Content-Type", f.ct)
+				h.Set("Content-Security-Policy", demoPolicy)
+				h.Set("X-Content-Type-Options", "nosniff")
+				h.Set("X-Frame-Options", "DENY")
+				h.Set("Referrer-Policy", "no-referrer")
+				_, _ = io.WriteString(w, content)
+			})
 		}
-		s.mux.HandleFunc("GET /demo", func(w http.ResponseWriter, r *http.Request) {
-			w.Header().Set("Content-Type", "text/html; charset=utf-8")
-			_, _ = w.Write([]byte(page))
-		})
 	}
 }
+
+const demoPolicy = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
 
 func htmlEscape(s string) string {
 	return strings.NewReplacer("&", "&amp;", "<", "&lt;", ">", "&gt;", `"`, "&quot;").Replace(s)

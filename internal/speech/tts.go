@@ -8,7 +8,9 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"os"
 	"os/exec"
+	"path/filepath"
 	"strings"
 	"time"
 	"unicode"
@@ -102,7 +104,19 @@ func (p *CommandTTS) Synthesize(ctx context.Context, text, voice, rate, volume s
 		return nil, fmt.Errorf("%w: %s", ErrTTSNotReady, reason)
 	}
 	in, _ := json.Marshal(map[string]string{"text": text, "voice": voice, "rate": rate, "volume": volume})
-	res, err := process.Run(ctx, process.Spec{Path: p.cfg.Command, Env: process.SafeEnv("LC_ALL=C"), Stdin: append(in, '\n'), Timeout: p.cfg.Timeout, MaxOutput: p.cfg.MaxOutput})
+	command, err := exec.LookPath(p.cfg.Command)
+	if err == nil {
+		command, err = filepath.Abs(command) // it runs elsewhere
+	}
+	if err != nil {
+		return nil, ErrTTSProvider
+	}
+	dir, err := os.MkdirTemp("", "fsa-tts-")
+	if err != nil {
+		return nil, ErrTTSProvider
+	}
+	defer os.RemoveAll(dir)
+	res, err := process.Run(ctx, process.Spec{Path: command, Dir: dir, Env: process.SafeEnv("LC_ALL=C"), Stdin: append(in, '\n'), Timeout: p.cfg.Timeout, MaxOutput: p.cfg.MaxOutput})
 	if errors.Is(err, context.DeadlineExceeded) {
 		return nil, fmt.Errorf("%w: %w", ErrTTSTimeout, err)
 	}

@@ -2,11 +2,12 @@
 package httpapi
 
 import (
-	"context"
 	"log/slog"
 	"net/http"
+	"net/url"
 	"strings"
 	"sync"
+	"time"
 
 	"github.com/esas/supports-go/internal/admission"
 	"github.com/esas/supports-go/internal/apperr"
@@ -41,9 +42,13 @@ type server struct {
 	faceGate     *admission.Gate
 	sttGate      *admission.Gate
 	ttsGate      *admission.Gate
+	faceBytes    *admission.Budget
 	ocrGate      *admission.Gate
 	ocrFieldGate *admission.Gate
 	ocrProbe     sync.Mutex
+	ocrAskedAt   time.Time
+	ocrVersion   string
+	ocrState     ocr.Readiness
 	scorer       fields.SemanticScorer // nil when the local model cannot be used
 }
 
@@ -52,7 +57,7 @@ func New(d Deps) http.Handler {
 	s := &server{Deps: d}
 	cfg := d.Settings
 	s.auth = auth.New(cfg.APIKeys, cfg.Debug)
-	s.limiter = auth.NewLimiter(cfg.RateLimitPerMinute)
+	s.limiter = auth.NewLimiter(cfg.RateLimitPerMinute).WithCallerLimit(cfg.CallerRateLimit)
 
 	mux := http.NewServeMux()
 	s.mux = mux
@@ -63,9 +68,10 @@ func New(d Deps) http.Handler {
 	if cfg.Role.Serves(config.RoleFace) {
 		g := cfg.Face.Gate
 		s.faceGate = admission.NewGate(g.MaxConcurrent, g.QueueDepth, g.QueueTimeout)
+		s.faceBytes = admission.NewBudget(cfg.Face.MaxBufferedBytes)
 		fops := faceOps()
-		s.add(fops[0], s.guarded(cfg.MaxFaceRequestBytes(), s.verifyFace))
-		s.add(fops[1], s.guarded(cfg.MaxFaceImageRequestBytes(), s.verifyFaceImage))
+		s.add(fops[0], s.guarded(cfg.MaxFaceRequestBytes(), s.faceAdmission(cfg.MaxFaceRequestBytes(), s.verifyFace)))
+		s.add(fops[1], s.guarded(cfg.MaxFaceImageRequestBytes(), s.faceAdmission(cfg.MaxFaceImageRequestBytes(), s.verifyFaceImage)))
 		s.add(fops[2], s.guarded(1<<20, s.livenessChallenge))
 		s.add(fops[3], s.guarded(cfg.MaxFaceRequestBytes(), s.livenessVerify))
 	}
@@ -136,14 +142,9 @@ func (s *server) fallback(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if p := r.URL.Path; len(p) > 1 && strings.HasSuffix(p, "/") {
-		if t := strings.TrimRight(p, "/"); len(s.allowedMethods(r, t)) > 0 {
-			u := *r.URL
-			u.Path, u.RawPath = t, ""
-			scheme := "http"
-			if r.TLS != nil {
-				scheme = "https"
-			}
-			u.Scheme, u.Host = scheme, r.Host
+		if t := strings.TrimRight(p, "/"); !strings.HasPrefix(t, "//") && len(s.allowedMethods(r, t)) > 0 {
+			// Relative: the Host header is the client's, and TLS may end at a proxy.
+			u := url.URL{Path: t, RawQuery: r.URL.RawQuery}
 			w.Header().Set("Location", u.String())
 			w.WriteHeader(http.StatusTemporaryRedirect)
 			return
@@ -156,11 +157,15 @@ func (s *server) fallback(w http.ResponseWriter, r *http.Request) {
 // touches (and therefore before any multipart parsing of) the body.
 func (s *server) guarded(maxBody int64, h http.HandlerFunc) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
+		// Answers hold biometric scores and document contents.
+		w.Header().Set("Cache-Control", "no-store")
 		caller, err := s.auth.Authenticate(r.Header.Get("X-API-Key"))
 		if err != nil {
 			writeError(w, err)
 			return
 		}
+		who := meta(r.Context())
+		who.caller, who.tenant = caller, auth.Tenant(r.Header.Get("X-Tenant"))
 		if err := s.limiter.Allow(caller, r.Header.Get("X-Tenant")); err != nil {
 			writeError(w, err)
 			return
@@ -172,8 +177,28 @@ func (s *server) guarded(maxBody int64, h http.HandlerFunc) http.HandlerFunc {
 			}
 			r.Body = http.MaxBytesReader(w, r.Body, maxBody)
 		}
-		ctx := context.WithValue(r.Context(), ctxCaller, caller)
-		h(w, r.WithContext(ctx))
+		h(w, r)
+	}
+}
+
+// faceAdmission refuses before the upload is read when no more may wait: the photos of a waiting
+// request are held in memory.
+func (s *server) faceAdmission(maxBody int64, h http.HandlerFunc) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		size := r.ContentLength
+		if size < 0 {
+			size = maxBody
+		}
+		release, ok := s.faceBytes.Take(size)
+		if !ok || s.faceGate.Full() {
+			if ok {
+				release()
+			}
+			writeError(w, s.faceGate.Refusal())
+			return
+		}
+		defer release()
+		h(w, r)
 	}
 }
 
@@ -253,6 +278,9 @@ type ocrReadiness struct {
 	Reason        *string `json:"reason"`
 }
 
+// ocrReadyFor is how long a readiness answer is repeated.
+const ocrReadyFor = 5 * time.Second
+
 // ocrReady is open like /health. The engine is asked about itself by a child process, so one
 // probe runs at a time and the others find the answer cached (baseline `_probe_lock`).
 func (s *server) ocrReady(w http.ResponseWriter, r *http.Request) {
@@ -261,7 +289,13 @@ func (s *server) ocrReady(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	s.ocrProbe.Lock()
-	ver, rd := s.OCR.Version(r.Context()), s.OCR.Ready(r.Context())
+	if time.Since(s.ocrAskedAt) >= ocrReadyFor {
+		s.ocrVersion, s.ocrState = s.OCR.Version(r.Context()), s.OCR.Ready(r.Context())
+		if r.Context().Err() == nil { // an answer cut short by a client that left is not remembered
+			s.ocrAskedAt = time.Now()
+		}
+	}
+	ver, rd := s.ocrVersion, s.ocrState
 	s.ocrProbe.Unlock()
 	status, code := "ready", http.StatusOK
 	if !rd.Ready {

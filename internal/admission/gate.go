@@ -33,6 +33,9 @@ func (g *Gate) Full() bool {
 	return len(g.slots) == cap(g.slots) && g.queueDepth >= 0 && g.waiting >= g.queueDepth
 }
 
+// Refusal is the answer a full gate gives.
+func (g *Gate) Refusal() error { return apperr.Busy(g.retryAfter()) }
+
 // Acquire returns a release func that frees the slot exactly once.
 // Full queue or timeout -> 503 busy with Retry-After; ctx cancel -> 499 client_disconnected.
 func (g *Gate) Acquire(ctx context.Context) (func(), error) {

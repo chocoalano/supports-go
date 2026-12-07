@@ -73,6 +73,23 @@ results.append({"case": f"limit:20 concurrent -> {cp.count(200)} pass (py) / {cg
 if a.wait_reset:
     print("waiting 62 s for the window to reset..."); time.sleep(62)
     both("limit:after window reset k1/T1 passes again", [K1, T("T1")])
+# --- CORS: what a browser would be told (headers and, for a preflight, the whole answer) ---
+CORS_HEADERS = ("access-control-allow-origin", "access-control-allow-methods", "access-control-allow-headers", "access-control-max-age", "vary")
+def cors(name, headers, method, path=PATH):
+    out = []
+    for url in (a.py, a.go):
+        status, h, j = req(url, headers, path=path, method=method)
+        out.append({"status": status, "body": j.get("__raw__") if method == "OPTIONS" else None, **{k: h.get(k) for k in CORS_HEADERS}})
+    p, g = out
+    results.append({"case": name, "py": p["status"], "go": g["status"], "diffs": [f"{k}: {p[k]!r} != {g[k]!r}" for k in p if p[k] != g[k]]})
+ASK = ("Access-Control-Request-Method", "POST")
+for origin in ("https://app.example.com", "https://evil.example", "null"):
+    cors(f"cors:preflight from {origin}", [("Origin", origin), ASK, ("Access-Control-Request-Headers", "x-api-key,content-type")], "OPTIONS")
+    cors(f"cors:request from {origin}", [("Origin", origin)], "GET", path="/api/v1/health")
+cors("cors:preflight for a method outside the list", [("Origin", "https://app.example.com"), ("Access-Control-Request-Method", "TRACE")], "OPTIONS")
+cors("cors:preflight asking for the private network", [("Origin", "https://app.example.com"), ASK, ("Access-Control-Request-Private-Network", "true")], "OPTIONS")
+cors("cors:OPTIONS that is not a preflight", [("Origin", "https://app.example.com")], "OPTIONS")
+cors("cors:no origin", [], "GET", path="/api/v1/health")
 # Deliberate, documented deviations (reported, not hidden): Go's net/http trims optional whitespace around a header value
 # (RFC 9110 5.5) before the handler sees it, so " k1 " is the key k1; the baseline's server keeps the spaces and answers 401.
 KNOWN = {"auth:key with spaces"}

@@ -149,6 +149,12 @@ func (s *server) verifyFace(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	defer release()
+	if challenge != nil {
+		if err := s.Challenges.Spend(*challenge); err != nil {
+			writeError(w, err)
+			return
+		}
+	}
 	res, err := s.faceService().VerifyClip(r.Context(), refs, video.Path, face.Overrides{MatchThreshold: mt, MinMatchRatio: mr}, challenge, best)
 	release() // the slot is for inference, not for a slow reader
 	if err != nil {
@@ -303,6 +309,10 @@ func (s *server) livenessVerify(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	defer release()
+	if err := s.Challenges.Spend(ch); err != nil {
+		writeError(w, err)
+		return
+	}
 	res, err := s.faceService().VerifyLiveness(r.Context(), ch, video.Path)
 	release() // the slot is for inference, not for a slow reader
 	if err != nil {

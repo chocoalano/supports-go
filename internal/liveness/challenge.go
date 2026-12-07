@@ -16,6 +16,7 @@ import (
 	"math/big"
 	"regexp"
 	"strconv"
+	"sync"
 	"time"
 
 	"github.com/esas/supports-go/internal/apperr"
@@ -55,6 +56,45 @@ type Service struct {
 	now         func() time.Time
 	// RandomGenerated is true when no secret was configured (tokens then die with the process).
 	RandomGenerated bool
+
+	singleUse  bool
+	minActions int
+	mu         sync.Mutex
+	spent      map[string]int64 // challenge id -> expiry, while singleUse
+}
+
+// maxSpent bounds the memory of used challenges; a full table refuses rather than forgets.
+const maxSpent = 100_000
+
+// Harden turns on what the baseline does not do: a challenge accepted only once (per process),
+// and a floor under the number of actions a client may ask for.
+func (s *Service) Harden(singleUse bool, minActions int) *Service {
+	s.singleUse, s.minActions = singleUse, minActions
+	s.spent = map[string]int64{}
+	return s
+}
+
+// Spend records the use of a verified challenge, and refuses a second one while single use is on.
+func (s *Service) Spend(c Challenge) error {
+	if !s.singleUse {
+		return nil
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	now := s.now().Unix()
+	if _, used := s.spent[c.ID]; used {
+		return tokenErr("The challenge has already been used; request a new one.")
+	}
+	for id, expires := range s.spent {
+		if expires <= now {
+			delete(s.spent, id)
+		}
+	}
+	if len(s.spent) >= maxSpent {
+		return tokenErr("Too many challenges are in use; try again shortly.")
+	}
+	s.spent[c.ID] = c.ExpiresAt
+	return nil
 }
 
 // NewService: an empty secret generates a random one (the baseline does, and warns).
@@ -107,7 +147,7 @@ func (s *Service) Issue(actionCount int) (Challenge, string, error) {
 	for _, a := range s.pool {
 		axes[ActionAxes[a]] = true
 	}
-	count = max(1, min(count, len(axes)))
+	count = max(1, min(max(count, s.minActions), len(axes)))
 
 	remaining := append([]string(nil), s.pool...)
 	var actions []string

@@ -54,7 +54,7 @@ func decodePNG(data []byte, maxPixels int64) (*grayImage, error) {
 	if err != nil || header.Width <= 0 || header.Height <= 0 {
 		return nil, unreadable
 	}
-	if int64(header.Width)*int64(header.Height) > maxPixels {
+	if header.Height > 0 && int64(header.Width) > maxPixels/int64(header.Height) {
 		return nil, tooLarge(fmt.Sprintf("The image is %d x %d pixels; the maximum is %d pixels.", header.Width, header.Height, maxPixels), "image_pixels").
 			With("width", header.Width).With("height", header.Height).With("max", maxPixels)
 	}

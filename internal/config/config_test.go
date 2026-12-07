@@ -68,7 +68,7 @@ func TestAPIKeyParsingMatchesPython(t *testing.T) {
 			t.Fatalf("keys[%d]=%+v want %+v", i, keys[i], want[i])
 		}
 	}
-	if len(malformed) != 1 || malformed[0] != "empty" {
+	if len(malformed) != 1 || malformed[0] != "entry #4" { // by position, unlike the baseline's label
 		t.Fatalf("malformed: %v", malformed)
 	}
 	keys, _, err = ParseAPIKeys(`["a:1","b:2"]`)

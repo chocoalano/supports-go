@@ -60,7 +60,7 @@ fi
 
 mkdir -p "$(dirname "$out")"
 # shellcheck disable=SC2086
-go build $tags -trimpath -ldflags "-s -w -X github.com/esas/supports-go/internal/version.Version=$(cat VERSION) -X github.com/esas/supports-go/internal/version.Date=$(date -u +%Y-%m-%dT%H:%M:%SZ)" -o "$out" ./cmd/fsa
+go build $tags -trimpath -ldflags "-s -w -X github.com/esas/supports-go/internal/version.Version=$(cat VERSION) -X github.com/esas/supports-go/internal/version.Commit=$(git rev-parse --short HEAD 2>/dev/null || echo unknown) -X github.com/esas/supports-go/internal/version.Date=$(date -u +%Y-%m-%dT%H:%M:%SZ)" -o "$out" ./cmd/fsa
 "$out" --build-manifest > "$out.manifest.json"
 shasum -a 256 "$out" > "$out.sha256"
 mkdir -p "$runtime_dir/native" "$runtime_dir/models"

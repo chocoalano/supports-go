@@ -29,7 +29,7 @@ func (r Role) Serves(w Role) bool { return r == RoleAll || r == w }
 
 type APIKey struct {
 	Label string
-	Key   string
+	Key   Secret
 }
 
 // Secret hides its value from fmt/log output.
@@ -38,8 +38,11 @@ type Secret string
 func (Secret) String() string   { return "[redacted]" }
 func (Secret) GoString() string { return "[redacted]" }
 
-// Gate is one admission gate's sizing. QueueDepth < 0 means unbounded (Python Face/STT/TTS only
-// bound the wait, not the queue); QueueTimeout <= 0 waits as long as it takes.
+// MarshalText keeps secrets out of JSON, which includes the structured log.
+func (Secret) MarshalText() ([]byte, error) { return []byte("[redacted]"), nil }
+
+// Gate is one admission gate's sizing. QueueDepth is how many may wait for a slot; QueueTimeout
+// <= 0 waits as long as it takes.
 type Gate struct {
 	MaxConcurrent int
 	QueueDepth    int
@@ -95,6 +98,8 @@ type FaceSettings struct {
 	BestFrameQuality int
 
 	Gate Gate
+	// MaxBufferedBytes bounds the uploads held by requests that are waiting or running.
+	MaxBufferedBytes int64
 }
 
 type LivenessSettings struct {
@@ -102,6 +107,8 @@ type LivenessSettings struct {
 	SecretSet          bool
 	TTL                time.Duration
 	ActionCount        int
+	SingleUse          bool
+	MinActionCount     int
 	Actions            []string
 	MaxSampledFrames   int
 	MinFramesWithFace  int
@@ -246,8 +253,10 @@ type Settings struct {
 	ShutdownTimeout time.Duration
 
 	APIKeys            []APIKey
-	MalformedKeys      []string // labels only, for the boot log
+	MalformedKeys      []string // positions only, for the boot log
 	RateLimitPerMinute int
+	// CallerRateLimit counts a key across its tenants; 0 is off, as in the baseline.
+	CallerRateLimit int
 
 	Face     FaceSettings
 	Liveness LivenessSettings
@@ -352,6 +361,7 @@ func LoadFrom(env lookup, roleOverride string) (*Settings, error) {
 	s.EnableDemo = core.boolean("FSA_ENABLE_DEMO", true)
 	s.EnableDocs = core.boolean("FSA_ENABLE_DOCS", true)
 	s.RateLimitPerMinute = core.integer("FSA_RATE_LIMIT_PER_MINUTE", 60)
+	s.CallerRateLimit = core.integer("FSA_CALLER_RATE_LIMIT_PER_MINUTE", 0)
 	s.ListenAddr = core.str("FSA_LISTEN_ADDR", defaultPorts[role])
 	s.ShutdownTimeout = core.seconds("FSA_SHUTDOWN_TIMEOUT_SECONDS", 120)
 
@@ -386,6 +396,12 @@ func LoadFrom(env lookup, roleOverride string) (*Settings, error) {
 	}
 	if s.RateLimitPerMinute < 0 {
 		problems = append(problems, "FSA_RATE_LIMIT_PER_MINUTE: must be >= 0")
+	}
+	if s.CallerRateLimit < 0 {
+		problems = append(problems, "FSA_CALLER_RATE_LIMIT_PER_MINUTE: must be >= 0")
+	}
+	if s.Debug && len(s.APIKeys) == 0 && !loopbackOnly(s.ListenAddr) {
+		problems = append(problems, "FSA_DEBUG=true without FSA_API_KEYS needs a loopback FSA_LISTEN_ADDR: nothing would be checked")
 	}
 	if dup := duplicateLabels(s.APIKeys); len(dup) > 0 {
 		problems = append(problems, "FSA_API_KEYS: more than one key for label(s) "+strings.Join(dup, ", "))
@@ -449,15 +465,20 @@ func loadFace(s *Settings, p *parser) {
 	f.BestFrameQuality = p.integer("FSA_BEST_FRAME_QUALITY", 85)
 	f.Gate = Gate{
 		MaxConcurrent: p.integer("FSA_MAX_CONCURRENT_INFERENCES", 2),
-		QueueDepth:    -1,
-		QueueTimeout:  p.seconds("FSA_INFERENCE_QUEUE_TIMEOUT_SECONDS", 20),
+		// The baseline bounds only the wait. The length is wide enough for a clock-in burst.
+		QueueDepth:   p.integer("FSA_FACE_MAX_QUEUED", 200),
+		QueueTimeout: p.seconds("FSA_INFERENCE_QUEUE_TIMEOUT_SECONDS", 20),
 	}
+	f.MaxBufferedBytes = p.bytes("FSA_FACE_MAX_BUFFERED_BYTES", 256<<20)
 
 	l := &s.Liveness
 	secret, set := p.raw("FSA_CHALLENGE_SECRET")
 	l.Secret, l.SecretSet = Secret(secret), set
 	l.TTL = p.seconds("FSA_CHALLENGE_TTL_SECONDS", 120)
 	l.ActionCount = p.integer("FSA_CHALLENGE_ACTION_COUNT", 2)
+	// Off by default, as in the baseline; the server configuration turns them on.
+	l.SingleUse = p.boolean("FSA_CHALLENGE_SINGLE_USE", false)
+	l.MinActionCount = p.integer("FSA_CHALLENGE_MIN_ACTION_COUNT", 1)
 	l.Actions = p.list("FSA_CHALLENGE_ACTIONS", actions)
 	l.MaxSampledFrames = p.integer("FSA_LIVENESS_MAX_SAMPLED_FRAMES", 60)
 	l.MinFramesWithFace = p.integer("FSA_LIVENESS_MIN_FRAMES_WITH_FACE", 8)
@@ -491,7 +512,7 @@ func loadSpeech(s *Settings, p *parser) {
 	t.LoadRetry = p.seconds("FSA_STT_LOAD_RETRY_SECONDS", 30)
 	t.Gate = Gate{
 		MaxConcurrent: p.integer("FSA_STT_MAX_CONCURRENT", 1),
-		QueueDepth:    -1,
+		QueueDepth:    p.integer("FSA_STT_MAX_QUEUED", 16),
 		QueueTimeout:  p.seconds("FSA_STT_QUEUE_TIMEOUT_SECONDS", 60),
 	}
 	t.MaxAudioBytes = p.bytes("FSA_STT_MAX_AUDIO_BYTES", 25<<20)
@@ -555,7 +576,7 @@ func loadSpeech(s *Settings, p *parser) {
 	}
 	v.Gate = Gate{
 		MaxConcurrent: p.integer("FSA_TTS_MAX_CONCURRENT", concurrent),
-		QueueDepth:    -1,
+		QueueDepth:    p.integer("FSA_TTS_MAX_QUEUED", 16),
 		QueueTimeout:  p.seconds("FSA_TTS_QUEUE_TIMEOUT_SECONDS", 20),
 	}
 }
@@ -626,7 +647,7 @@ func loadOCR(s *Settings, p *parser) {
 
 // ParseAPIKeys parses FSA_API_KEYS as Python does: "label:key,label2:key2", a bare "key" is
 // labelled "default" (then "default-<position>"), an empty label is "key-<position>", or a JSON
-// list of such strings. Entries without a usable key are dropped and reported by label only.
+// list of such strings. Entries without a usable key are dropped and reported by position only.
 // Errors never include key values.
 func ParseAPIKeys(raw string) (keys []APIKey, malformed []string, err error) {
 	raw = strings.TrimSpace(raw)
@@ -651,14 +672,11 @@ func ParseAPIKeys(raw string) (keys []APIKey, malformed []string, err error) {
 			label = fmt.Sprintf("key-%d", i)
 		}
 		if key == "" {
-			if sep {
-				malformed = append(malformed, strings.TrimSpace(strings.SplitN(e, ":", 2)[0]))
-			} else {
-				malformed = append(malformed, fmt.Sprintf("entry #%d", i+1))
-			}
+			// By position: what stands where the label goes may be a pasted key.
+			malformed = append(malformed, fmt.Sprintf("entry #%d", i+1))
 			continue
 		}
-		keys = append(keys, APIKey{Label: label, Key: key})
+		keys = append(keys, APIKey{Label: label, Key: Secret(key)})
 	}
 	return keys, malformed, nil
 }
@@ -742,6 +760,29 @@ func faceProblems(s *Settings) []string {
 	if f.Gate.MaxConcurrent < 1 {
 		p = append(p, "FSA_MAX_CONCURRENT_INFERENCES must be 1 or more")
 	}
+	if n := s.Liveness.MinActionCount; n < 1 || n > 6 {
+		p = append(p, "FSA_CHALLENGE_MIN_ACTION_COUNT must be between 1 and 6")
+	}
+	// The size of a whole request is a multiple of these; a gigabyte each keeps it in range.
+	for name, n := range map[string]int64{"FSA_MAX_IMAGE_BYTES": f.MaxImageBytes, "FSA_MAX_VIDEO_BYTES": f.MaxVideoBytes} {
+		if n <= 0 || n > 1<<30 {
+			p = append(p, name+" must be more than 0 and at most 1073741824")
+		}
+	}
+	for name, n := range map[string]int64{"FSA_IMAGE_MAX_PIXELS": f.ImageMaxPixels, "FSA_FRAME_MAX_PIXELS": f.FrameMaxPixels} {
+		if n < 0 {
+			p = append(p, name+" must be 0 or more")
+		}
+	}
+	if f.MaxDecodedFrames < 1 || !finitePos(f.MaxVideoSeconds) {
+		p = append(p, "FSA_MAX_DECODED_FRAMES and FSA_MAX_VIDEO_SECONDS must be more than 0")
+	}
+	if ttl := s.Liveness.TTL; ttl <= 0 || ttl > 24*time.Hour {
+		p = append(p, "FSA_CHALLENGE_TTL_SECONDS must be more than 0 and at most 86400")
+	}
+	if f.Gate.QueueDepth < 0 || f.MaxBufferedBytes <= 0 {
+		p = append(p, "FSA_FACE_MAX_QUEUED must be 0 or more, FSA_FACE_MAX_BUFFERED_BYTES more than 0")
+	}
 	return p
 }
 
@@ -756,6 +797,9 @@ func speechProblems(s *Settings) []string {
 		if !finitePos(val) {
 			p = append(p, name+" must be a finite number greater than 0")
 		}
+	}
+	if t.Gate.QueueDepth < 0 || v.Gate.QueueDepth < 0 {
+		p = append(p, "FSA_STT_MAX_QUEUED and FSA_TTS_MAX_QUEUED must be 0 or more")
 	}
 	if t.Gate.MaxConcurrent < 1 {
 		p = append(p, "FSA_STT_MAX_CONCURRENT must be 1 or more")

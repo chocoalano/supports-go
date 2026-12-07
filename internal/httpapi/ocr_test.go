@@ -13,6 +13,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 
@@ -86,7 +87,9 @@ func textDocument(text string) *ocr.Document {
 func TestOCRUploadStaysInThePrivateWorkDirectory(t *testing.T) {
 	osTmp, ocrTmp := t.TempDir(), t.TempDir()
 	cfg := ocrSettings(t, map[string]string{"FSA_OCR_TEMP_DIR": ocrTmp})
-	t.Setenv("TMPDIR", osTmp)
+	for _, name := range []string{"TMPDIR", "TMP", "TEMP"} { // the latter two are what Windows reads
+		t.Setenv(name, osTmp)
+	}
 
 	var uploaded string
 	var mode os.FileMode
@@ -104,7 +107,9 @@ func TestOCRUploadStaysInThePrivateWorkDirectory(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if filepath.Dir(filepath.Dir(uploaded)) != resolved || mode != 0o700 {
+	// Windows has no permission bits: there the directory takes the access list of its parent.
+	private := mode == 0o700 || runtime.GOOS == "windows"
+	if filepath.Dir(filepath.Dir(uploaded)) != resolved || !private {
 		t.Fatalf("upload at %q (directory mode %v), want a 0700 directory under %q", uploaded, mode, ocrTmp)
 	}
 	for _, dir := range []string{osTmp, ocrTmp} {

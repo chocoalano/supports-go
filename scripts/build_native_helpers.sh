@@ -21,6 +21,8 @@ kind="${1:-}"
 out_dir="${2:-bin/native}"
 root="$(cd "$(dirname "$0")/.." && pwd)"
 mkdir -p "$out_dir"
+# Stack canaries, checked libc calls and no attacker-controlled format strings in every helper.
+harden=(-fstack-protector-strong -D_FORTIFY_SOURCE=2 -Wformat -Wformat-security -Werror=format-security -fPIE)
 
 case "$kind" in
 stt)
@@ -31,7 +33,7 @@ stt)
   ct2_lib="${CTRANSLATE2_LIB:-$CTRANSLATE2_ROOT/lib/libctranslate2.$ct2_version.dylib}"
   [[ -s "$ct2_lib" ]] || { echo "missing CTranslate2 library: $ct2_lib" >&2; exit 2; }
   [[ -s "$ONNXRUNTIME_PREFIX/lib/libonnxruntime.dylib" ]] || { echo "missing ONNX Runtime library" >&2; exit 2; }
-  "$cxx" -std=c++17 -O2 -Wall -Wextra -Wpedantic \
+  "$cxx" -std=c++17 -O2 -Wall -Wextra -Wpedantic "${harden[@]}" \
     -DFSA_CT2_VERSION=\"$ct2_version\" \
     -I"$CTRANSLATE2_ROOT/include" -I"$ONNXRUNTIME_PREFIX/include" -I"$ONNXRUNTIME_PREFIX/include/onnxruntime" -I"$root/native/stt" \
     -I"${HOMEBREW_PREFIX:-/opt/homebrew}/include" \
@@ -63,7 +65,7 @@ pdfium)
   if command -v install_name_tool >/dev/null 2>&1; then
     install_name_tool -id @rpath/libpdfium.dylib "$out_dir/libpdfium.dylib"
   fi
-  "$cxx" -std=c++17 -O2 -Wall -Wextra -Wpedantic \
+  "$cxx" -std=c++17 -O2 -Wall -Wextra -Wpedantic "${harden[@]}" \
     -I"$headers" -I"${HOMEBREW_PREFIX:-/opt/homebrew}/include" \
     "$root/native/pdfium/main.cpp" "$out_dir/libpdfium.dylib" -Wl,-rpath,@loader_path \
     -o "$out_dir/fsa-pdfium-worker"
@@ -78,7 +80,7 @@ tts)
   sherpa_ort_lib="$SHERPA_ONNX_PREFIX/lib/libonnxruntime.dylib"
   [[ -s "$sherpa_c_lib" ]] || { echo "missing sherpa-onnx C API library: $sherpa_c_lib" >&2; exit 2; }
   [[ -s "$sherpa_ort_lib" ]] || { echo "missing sherpa-onnx ONNX Runtime library: $sherpa_ort_lib" >&2; exit 2; }
-  "$cxx" -std=c++17 -O2 -Wall -Wextra -Wpedantic \
+  "$cxx" -std=c++17 -O2 -Wall -Wextra -Wpedantic "${harden[@]}" \
     -I"$SHERPA_ONNX_PREFIX/include" -I"${HOMEBREW_PREFIX:-/opt/homebrew}/include" \
     "$root/native/tts/main.cpp" \
     "$sherpa_c_lib" \

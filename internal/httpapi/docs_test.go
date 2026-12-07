@@ -389,3 +389,34 @@ func TestOpenAPIParityWithPythonBaseline(t *testing.T) {
 		}
 	}
 }
+
+// The demo handles an API key: nothing it displays may be read as markup, the key must not outlive
+// the tab, and the page may only run its own script.
+func TestDemoPageIsLockedDown(t *testing.T) {
+	h := newTestServer(t, base, "face")
+	_, page, header := get(h, "/demo")
+	code, script, scriptHeader := get(h, "/demo/app.js")
+	if code != 200 || !strings.HasPrefix(scriptHeader.Get("Content-Type"), "text/javascript") {
+		t.Fatalf("/demo/app.js = %d %q", code, scriptHeader.Get("Content-Type"))
+	}
+	for _, sink := range []string{"innerHTML", "outerHTML", "insertAdjacentHTML", "document.write", "eval(", "localStorage"} {
+		if strings.Contains(page+script, sink) {
+			t.Errorf("the demo uses %s", sink)
+		}
+	}
+	if strings.Contains(page, "<script>") || !strings.Contains(page, `<script src="/demo/app.js"></script>`) {
+		t.Error("the page has an inline script")
+	}
+	csp := header.Get("Content-Security-Policy")
+	for _, want := range []string{"default-src 'self'", "script-src 'self';", "frame-ancestors 'none'"} {
+		if !strings.Contains(csp, want) {
+			t.Errorf("policy lacks %q: %q", want, csp)
+		}
+	}
+	if header.Get("X-Content-Type-Options") != "nosniff" || header.Get("X-Frame-Options") != "DENY" {
+		t.Errorf("headers: %v", header)
+	}
+	if c, _, _ := get(newTestServer(t, map[string]string{"FSA_API_KEYS": "laravel:secret", "FSA_ENABLE_DEMO": "false"}, "face"), "/demo/app.js"); c != 404 {
+		t.Errorf("demo off: /demo/app.js = %d", c)
+	}
+}

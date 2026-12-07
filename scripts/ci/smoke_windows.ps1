@@ -44,6 +44,28 @@ try {
         throw "unexpected answer $status : $body"
     }
     if (-not (Invoke-RestMethod http://127.0.0.1:18199/api/v1/health).model_loaded) { throw 'the models did not load' }
+    # And the way a user starts it: run-face.ps1 under the Windows PowerShell that ships with Windows.
+    Stop-Process -Id $server.Id -Force
+    $launcher = Start-Process -FilePath "$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe" -PassThru -NoNewWindow `
+        -ArgumentList '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', '.\run-face.ps1', '-AcceptModelLicenseRisk', '-Port', '18198' `
+        -RedirectStandardOutput launcher.out.log -RedirectStandardError launcher.err.log
+    try {
+        $health = $null
+        foreach ($i in 1..60) {
+            Start-Sleep -Milliseconds 500
+            if ($launcher.HasExited) { throw "run-face.ps1 exited: $((Get-Content launcher.err.log -Tail 8) -join ' ')" }
+            try { $health = Invoke-RestMethod http://127.0.0.1:18198/api/v1/health; break } catch { }
+        }
+        if (-not $health) { throw 'run-face.ps1: no answer from /api/v1/health' }
+        if ((Invoke-WebRequest http://127.0.0.1:18198/demo -UseBasicParsing).StatusCode -ne 200) { throw 'run-face.ps1: no demo page' }
+        if (-not (Select-String -Path launcher.out.log -Pattern 'API key\s+: [0-9a-f]{64}' -Quiet)) { throw 'run-face.ps1 printed no API key' }
+    }
+    finally {
+        # The service is a child of that PowerShell: end the whole tree.
+        & taskkill.exe /F /T /PID $launcher.Id | Out-Null
+        Start-Sleep -Seconds 1
+        Remove-Item launcher.out.log, launcher.err.log -ErrorAction SilentlyContinue
+    }
     Write-Host 'smoke test passed'
 }
 catch {

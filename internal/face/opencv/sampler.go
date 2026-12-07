@@ -149,7 +149,7 @@ func (s *Sampler) enforceDuration(d *float64) error {
 
 func (s *Sampler) enforceFrameSize(w, h int) error {
 	limit := s.cfg.FrameMaxPixels
-	if limit <= 0 || int64(w)*int64(h) <= limit {
+	if limit <= 0 || h <= 0 || int64(w) <= limit/int64(h) {
 		return nil
 	}
 	return face.PayloadTooLarge(fmt.Sprintf("The video's frames are %d x %d pixels; the maximum is %d pixels.", w, h, limit)).

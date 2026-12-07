@@ -72,7 +72,7 @@ func (s *Service) DecodeImage(payload []byte, label string) (Image, error) {
 		if !ok {
 			return nil, InvalidUpload(label + " could not be decoded as an image.")
 		}
-		if int64(w)*int64(h) > f.ImageMaxPixels {
+		if int64(w) > f.ImageMaxPixels/int64(h) { // not w*h, which may not fit; both are positive
 			return nil, PayloadTooLarge(fmt.Sprintf("%s is %d x %d pixels; the maximum is %d pixels.", label, w, h, f.ImageMaxPixels)).
 				With("width", w).With("height", h).With("max_pixels", f.ImageMaxPixels)
 		}

@@ -43,18 +43,27 @@ jobs:
       - run: |
           sudo apt-get update
           sudo apt-get install -y ninja-build libavcodec-dev libavformat-dev libavutil-dev libswscale-dev
+      # Saved right after the build, so that a later failing step does not cost the next run the build.
       - id: opencv
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: .opencv
           key: opencv-ubuntu-24.04-${{ hashFiles('scripts/ci/build_opencv.sh') }}
       - if: steps.opencv.outputs.cache-hit != 'true'
         run: ./scripts/ci/run.sh opencv ./scripts/ci/build_opencv.sh "$PWD/.opencv"
+      - if: steps.opencv.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .opencv
+          key: ${{ steps.opencv.outputs.cache-primary-key }}
+      - run: ./scripts/ci/run.sh models ./scripts/ci/get_models.sh
       - name: vet and test with the face engine
         run: |
           . scripts/ci/opencv_env.sh "$PWD/.opencv"
           ./scripts/ci/run.sh vet go vet -tags "$FSA_GO_TAGS" ./...
-          ./scripts/ci/run.sh test go test -tags "$FSA_GO_TAGS" -count=1 ./...
+          # Not internal/fields: its end-to-end test needs the OCR helpers, which are not built here
+          # yet. The package's other tests run in the job without native libraries.
+          ./scripts/ci/run.sh test go test -tags "$FSA_GO_TAGS" -count=1 $(go list ./... | grep -v '/internal/fields$')
 
   windows:
     name: face package (Windows)
@@ -78,13 +87,19 @@ jobs:
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: go.mod
+      # Saved right after the build, so that a later failing step does not cost the next run the build.
       - id: opencv
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: .opencv
           key: opencv-windows-ucrt64-${{ hashFiles('scripts/ci/build_opencv.sh') }}
       - if: steps.opencv.outputs.cache-hit != 'true'
         run: ./scripts/ci/run.sh opencv ./scripts/ci/build_opencv.sh "$PWD/.opencv"
+      - if: steps.opencv.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .opencv
+          key: ${{ steps.opencv.outputs.cache-primary-key }}
       - name: build and package
         run: |
           . scripts/ci/opencv_env.sh "$PWD/.opencv"
@@ -106,6 +121,8 @@ jobs:
       # After the upload: a failing test marks the run red but the package can still be inspected.
       - name: vet and test on Windows
         run: |
+          ./scripts/ci/run.sh models ./scripts/ci/get_models.sh
           . scripts/ci/opencv_env.sh "$PWD/.opencv"
           ./scripts/ci/run.sh vet go vet -tags "$FSA_GO_TAGS" ./...
-          ./scripts/ci/run.sh test go test -tags "$FSA_GO_TAGS" -count=1 ./...
+          # Not internal/fields: see the Ubuntu face job.
+          ./scripts/ci/run.sh test go test -tags "$FSA_GO_TAGS" -count=1 $(go list ./... | grep -v '/internal/fields$')

@@ -55,15 +55,22 @@ func main() {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(2)
 	}
+	disableCoreDumps()
 	log := observability.NewLogger(cfg.LogLevel)
+	for _, weakness := range cfg.Weaknesses() {
+		log.Warn(weakness)
+	}
+	if n := httpapi.SweepStaleUploads("", ocr.StaleWorkdirAge); n > 0 {
+		log.Warn("removed uploads a dead process left behind", "count", n)
+	}
 	if cfg.Debug {
 		log.Warn("FSA_DEBUG=true: development mode, do not use in production")
 	}
 	if len(cfg.APIKeys) == 0 && !cfg.Debug {
 		log.Error("FSA_API_KEYS is not set: every guarded request will be refused with 503 until it is")
 	}
-	if len(cfg.MalformedKeys) > 0 { // labels only, never values
-		log.Error("FSA_API_KEYS has entries with no usable key, which are ignored", "labels", cfg.MalformedKeys)
+	if len(cfg.MalformedKeys) > 0 { // positions only, never values
+		log.Error("FSA_API_KEYS has entries with no usable key, which are ignored", "entries", cfg.MalformedKeys)
 	}
 	if cfg.Role.Serves(config.RoleFace) && !cfg.Liveness.SecretSet {
 		log.Warn("FSA_CHALLENGE_SECRET is not set; challenge tokens will not verify across restarts or workers")
@@ -129,6 +136,7 @@ func main() {
 		log.Error("challenge service", "err", err)
 		os.Exit(2)
 	}
+	challenges.Harden(cfg.Liveness.SingleUse, cfg.Liveness.MinActionCount)
 
 	srv := &http.Server{
 		Addr:              cfg.ListenAddr,

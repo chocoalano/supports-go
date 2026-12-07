@@ -10,6 +10,7 @@ import (
 	"os"
 	"strconv"
 	"strings"
+	"unicode"
 
 	"github.com/esas/supports-go/internal/apperr"
 )
@@ -48,6 +49,12 @@ func (f *form) seen(name string) {
 }
 
 func (f *form) cleanup() {
+	// Photos do not stay in memory longer than the request.
+	for _, us := range f.Files {
+		for _, u := range us {
+			clear(u.Data)
+		}
+	}
 	for _, us := range f.Files {
 		for _, u := range us {
 			if u.Path != "" {
@@ -83,6 +90,23 @@ func (f *form) addFile(name string, u *upload) {
 		f.Files[name] = f.Files[name][:0]
 	}
 	f.Files[name] = append(f.Files[name], u)
+}
+
+// maxNameRunes bounds an upload's name, which is only ever echoed back: nothing is stored under it.
+const maxNameRunes = 255
+
+// cleanName drops control characters and cuts what is left.
+func cleanName(name string) string {
+	name = strings.Map(func(r rune) rune {
+		if unicode.IsControl(r) {
+			return -1
+		}
+		return r
+	}, name)
+	if r := []rune(name); len(r) > maxNameRunes {
+		return string(r[:maxNameRunes])
+	}
+	return name
 }
 
 // parseForm streams a multipart body. Parts named in memFiles are kept in memory up to their
@@ -153,7 +177,7 @@ func parseForm(r *http.Request, memFiles map[string]int64, diskFiles map[string]
 			f.Fields[name] = string(b)
 			continue
 		}
-		u := &upload{Filename: part.FileName(), HasFilename: part.FileName() != "", ContentType: part.Header.Get("Content-Type")}
+		u := &upload{Filename: cleanName(part.FileName()), HasFilename: part.FileName() != "", ContentType: part.Header.Get("Content-Type")}
 		u.NotFile = !named
 		if lim, ok := memFiles[name]; ok {
 			b, err := io.ReadAll(io.LimitReader(part, lim+1))
@@ -170,7 +194,7 @@ func parseForm(r *http.Request, memFiles map[string]int64, diskFiles map[string]
 			}
 			f.addFile(name, u)
 		} else if lim, ok := diskFiles[name]; ok {
-			tmp, err := os.CreateTemp(tmpDir, "fsa-upload-*.bin")
+			tmp, err := os.CreateTemp(tmpDir, uploadPattern)
 			if err != nil {
 				return nil, apperr.Internal()
 			}
@@ -192,7 +216,7 @@ func parseForm(r *http.Request, memFiles map[string]int64, diskFiles map[string]
 			}
 		} else {
 			if len(f.Strays) < 64 {
-				f.Strays[name] = part.FileName()
+				f.Strays[name] = cleanName(part.FileName())
 			}
 			_, _ = io.Copy(io.Discard, io.LimitReader(part, 1<<20))
 		}
