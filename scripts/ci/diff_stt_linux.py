@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """The speech service against faster-whisper itself, on this host, with the same model.
 
-The Python service calls faster-whisper with these arguments, so equal answers here mean equal
-answers to a caller. Nothing is allowed to differ. The audio is made by the service's own voices:
+The Python service decodes the upload with PyAV and calls faster-whisper with these arguments, so
+equal answers here mean equal answers to a caller. Nothing is allowed to differ. The audio is made by the service's own voices:
 no recording of anybody.
 
     diff_stt_linux.py <speech-url> <api-key> <model-dir>
@@ -18,10 +18,10 @@ import tempfile
 import urllib.request
 import uuid
 
+import av
 import numpy as np
 
 from faster_whisper import WhisperModel
-from faster_whisper.audio import decode_audio
 
 SENTENCES = [
     ("id_female", "id", "Selamat pagi. Hari ini kita mulai rapat pukul sembilan."),
@@ -57,8 +57,8 @@ def transcribe(url, key, audio, language):
                            f"multipart/form-data; boundary={boundary}"))
 
 
-def service_samples(audio):
-    """The samples as the service decodes them (internal/speech/decode.go)."""
+def go_samples(audio):
+    """The samples as the Go service decodes them (internal/speech/decode.go)."""
     with tempfile.NamedTemporaryFile(suffix=".mp3") as handle:
         handle.write(audio)
         handle.flush()
@@ -68,8 +68,42 @@ def service_samples(audio):
     return np.frombuffer(raw, dtype=np.int16).astype(np.float32) / 32768.0
 
 
+def baseline_samples(audio):
+    """The samples as the Python service decodes them: packet by packet, so that a packet that cannot
+    be decoded is skipped and what follows is still heard. (faster-whisper's own decode_audio stops at
+    the first one - at the join of two files, say - and the service does not use it.)"""
+    chunks, resampler, shape = [], None, None
+
+    def convert(frame):
+        chunks.extend(piece.to_ndarray().reshape(-1) for piece in resampler.resample(frame))
+
+    with av.open(io.BytesIO(audio), metadata_errors="ignore") as container:
+        try:
+            for packet in container.demux(container.streams.audio[0]):
+                try:
+                    frames = packet.decode()
+                except av.error.InvalidDataError:
+                    continue
+                for frame in frames:
+                    if not frame.sample_rate or not frame.samples:
+                        continue
+                    found = (frame.format.name, frame.layout.name, frame.sample_rate)
+                    if found != shape:
+                        if resampler is not None:
+                            convert(None)
+                        resampler = av.AudioResampler(format="s16", layout="mono", rate=16000)
+                        shape = found
+                    frame.pts = None
+                    convert(frame)
+        except av.error.FFmpegError:
+            pass
+    if resampler is not None:
+        convert(None)
+    return np.concatenate(chunks).astype(np.float32) / 32768.0
+
+
 def library(model, audio, language):
-    segments, info = model.transcribe(decode_audio(io.BytesIO(audio)), language=language, beam_size=1, vad_filter=True)
+    segments, info = model.transcribe(baseline_samples(audio), language=language, beam_size=1, vad_filter=True)
     collected = [{"start": round(s.start, 3), "end": round(s.end, 3), "text": s.text.strip()} for s in segments]
     return {
         "text": " ".join(s["text"] for s in collected if s["text"]),
@@ -96,7 +130,7 @@ def main():
 
     heard = []
     for name, _, audio in recordings:
-        ours, theirs = service_samples(audio), decode_audio(io.BytesIO(audio))
+        ours, theirs = go_samples(audio), baseline_samples(audio)
         if not np.array_equal(ours, theirs):
             n = min(len(ours), len(theirs))
             heard.append(f"{name[:40]}: {len(ours)} vs {len(theirs)} samples, "
