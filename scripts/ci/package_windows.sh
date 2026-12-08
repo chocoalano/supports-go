@@ -54,7 +54,8 @@ cp "$ffmpeg/SOURCE.txt" "$out/licenses/SOURCE.ffmpeg.txt"
 cp "$root/third_party/pdfium/LICENSE" "$out/licenses/LICENSE.pdfium"
 cp "$root/native/stt/third_party/pocketfft.LICENSE.md" "$out/licenses/LICENSE.pocketfft.md"
 cp "$root"/third_party/notices/*LICENSE* "$root"/third_party/notices/*NOTICE* "$out/licenses/"
-packages=(gcc-libs libwinpthread zlib libpng lame nlohmann-json)
+# MSYS2 packages GCC's runtime libraries one by one, each with its licence folder.
+packages=(libgcc libstdc++ libgomp libwinpthread zlib libpng lame nlohmann-json)
 for name in "${packages[@]}"; do
   dir="/ucrt64/share/licenses/$name"
   if [ -d "$dir" ]; then cp -r "$dir" "$out/licenses/"; else echo "no licence folder for $name" >&2; fi
