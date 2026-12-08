@@ -90,59 +90,69 @@ function Invoke-PdfWorker([string]$pdf, [int]$memoryMB) {
     return @{ Size = $bytes.Length; Head = [Text.Encoding]::ASCII.GetString($bytes, 0, [Math]::Min($bytes.Length, 400)) }
 }
 
+# Each part is tried whatever the others did, so that one run tells all that is wrong.
+$failed = @()
+function Test-Part([string]$name, [scriptblock]$test) {
+    try { & $test; Write-Host "${name}: ok" }
+    catch { $script:failed += "${name}: $($_.Exception.Message)" }
+}
+
 try {
-    # Face: the models must load, look at a plain grey picture, and find nobody.
-    Start-Role face 18101 @('-AcceptModelLicenseRisk')
-    Wait-Ready face '/api/v1/health'
-    Add-Type -AssemblyName System.Drawing
-    $bitmap = New-Object System.Drawing.Bitmap 640, 480
-    $graphics = [System.Drawing.Graphics]::FromImage($bitmap)
-    $graphics.Clear([System.Drawing.Color]::Gray)
-    $blank = Join-Path $work 'blank.jpg'
-    $bitmap.Save($blank, [System.Drawing.Imaging.ImageFormat]::Jpeg)
-    $graphics.Dispose(); $bitmap.Dispose()
     Set-Location $work  # curl reads files by name, relative to here
-    $form = @()
-    foreach ($i in 1..5) { $form += '-F', 'images=@blank.jpg;type=image/jpeg' }
-    $form += '-F', 'image=@blank.jpg;type=image/jpeg'
-    $answer = Call face '/api/v1/face/verify-image' '422' $form
-    if ((Get-Content -Raw $answer) -notmatch 'no_face_detected') { throw "face: $(Get-Content -Raw $answer)" }
-    if ((Invoke-WebRequest "http://127.0.0.1:18101/demo" -UseBasicParsing).StatusCode -ne 200) { throw 'no demo page' }
-    Write-Host 'face: ok'
-
-    # Speech: say a sentence, then transcribe what was said.
-    Start-Role speech 18102
-    Wait-Ready speech '/api/v1/speech/ready'
-    [IO.File]::WriteAllText((Join-Path $work 'say.json'), '{"text":"Selamat pagi. Hari ini kita mulai rapat pukul sembilan.","voice":"id_female"}')
-    $answer = Call speech '/api/v1/speech/synthesize' '200' @('-H', 'Content-Type: application/json', '--data-binary', '@say.json')
-    Copy-Item $answer (Join-Path $work 'hello.mp3')
-    $size = (Get-Item (Join-Path $work 'hello.mp3')).Length
-    if ($size -le 10000) { throw "synthesis is only $size bytes" }
-    $started = Get-Date
-    $answer = Call speech '/api/v1/speech/transcribe' '200' @('-F', 'audio=@hello.mp3;type=audio/mpeg', '-F', 'language=id')
-    $seconds = [int]((Get-Date) - $started).TotalSeconds
-    $transcript = Get-Content -Raw $answer
-    if ($transcript -notmatch 'selamat pagi' -or $transcript -notmatch 'rapat') { throw "transcript: $transcript" }
-    Write-Host "speech: ok ($size bytes spoken, transcribed in ${seconds}s): $transcript"
-
-    # OCR: one page with text, taken from the PDF itself and then read from its picture.
-    Start-Role ocr 18103
-    Wait-Ready ocr '/api/v1/ocr/ready'
     New-Pdf (Join-Path $work 'invoice.pdf')
-    foreach ($mode in 'native', 'ocr') {
-        $answer = Call ocr '/api/v1/ocr/extract' '200' @('-F', 'file=@invoice.pdf;type=application/pdf', '-F', "mode=$mode", '-F', 'languages=eng')
-        $read = Get-Content -Raw $answer
-        if ($read -notmatch 'INVOICE 48213' -or $read -notmatch '975000') { throw "ocr $mode : $read" }
-        Write-Host "ocr ${mode}: ok"
+    Test-Part 'face' {
+        # Face: the models must load, look at a plain grey picture, and find nobody.
+        Start-Role face 18101 @('-AcceptModelLicenseRisk')
+        Wait-Ready face '/api/v1/health'
+        Add-Type -AssemblyName System.Drawing
+        $bitmap = New-Object System.Drawing.Bitmap 640, 480
+        $graphics = [System.Drawing.Graphics]::FromImage($bitmap)
+        $graphics.Clear([System.Drawing.Color]::Gray)
+        $blank = Join-Path $work 'blank.jpg'
+        $bitmap.Save($blank, [System.Drawing.Imaging.ImageFormat]::Jpeg)
+        $graphics.Dispose(); $bitmap.Dispose()
+        $form = @()
+        foreach ($i in 1..5) { $form += '-F', 'images=@blank.jpg;type=image/jpeg' }
+        $form += '-F', 'image=@blank.jpg;type=image/jpeg'
+        $answer = Call face '/api/v1/face/verify-image' '422' $form
+        if ((Get-Content -Raw $answer) -notmatch 'no_face_detected') { throw "face: $(Get-Content -Raw $answer)" }
+        if ((Invoke-WebRequest "http://127.0.0.1:18101/demo" -UseBasicParsing).StatusCode -ne 200) { throw 'no demo page' }
     }
-
-    $enough = Invoke-PdfWorker (Join-Path $work 'invoice.pdf') 2048
-    if ($enough.Size -lt 20000000) { throw "the PDF worker did not render with 2048 MB: $($enough.Head)" }
-    $tight = Invoke-PdfWorker (Join-Path $work 'invoice.pdf') 48
-    if ($tight.Size -gt 100000 -or $tight.Head -notmatch '"ok":false') {
-        throw "the PDF worker's memory limit does not hold: $($tight.Size) bytes, $($tight.Head)"
+    Test-Part 'speech' {
+        # Speech: say a sentence, then transcribe what was said.
+        Start-Role speech 18102
+        Wait-Ready speech '/api/v1/speech/ready'
+        [IO.File]::WriteAllText((Join-Path $work 'say.json'), '{"text":"Selamat pagi. Hari ini kita mulai rapat pukul sembilan.","voice":"id_female"}')
+        $answer = Call speech '/api/v1/speech/synthesize' '200' @('-H', 'Content-Type: application/json', '--data-binary', '@say.json')
+        Copy-Item $answer (Join-Path $work 'hello.mp3')
+        $size = (Get-Item (Join-Path $work 'hello.mp3')).Length
+        if ($size -le 10000) { throw "synthesis is only $size bytes" }
+        $started = Get-Date
+        $answer = Call speech '/api/v1/speech/transcribe' '200' @('-F', 'audio=@hello.mp3;type=audio/mpeg', '-F', 'language=id')
+        $seconds = [int]((Get-Date) - $started).TotalSeconds
+        $transcript = Get-Content -Raw $answer
+        if ($transcript -notmatch 'selamat pagi' -or $transcript -notmatch 'rapat') { throw "transcript: $transcript" }
+        Write-Host "speech: ($size bytes spoken, transcribed in ${seconds}s): $transcript"
     }
-    Write-Host 'PDF worker memory limit: ok'
+    Test-Part 'OCR' {
+        # OCR: one page with text, taken from the PDF itself and then read from its picture.
+        Start-Role ocr 18103
+        Wait-Ready ocr '/api/v1/ocr/ready'
+        foreach ($mode in 'native', 'ocr') {
+            $answer = Call ocr '/api/v1/ocr/extract' '200' @('-F', 'file=@invoice.pdf;type=application/pdf', '-F', "mode=$mode", '-F', 'languages=eng')
+            $read = Get-Content -Raw $answer
+            if ($read -notmatch 'INVOICE 48213' -or $read -notmatch '975000') { throw "ocr $mode : $read" }
+        }
+    }
+    Test-Part 'PDF worker memory limit' {
+        $enough = Invoke-PdfWorker (Join-Path $work 'invoice.pdf') 2048
+        if ($enough.Size -lt 20000000) { throw "the PDF worker did not render with 2048 MB: $($enough.Head)" }
+        $tight = Invoke-PdfWorker (Join-Path $work 'invoice.pdf') 48
+        if ($tight.Size -gt 100000 -or $tight.Head -notmatch '"ok":false') {
+            throw "the PDF worker's memory limit does not hold: $($tight.Size) bytes, $($tight.Head)"
+        }
+    }
+    if ($failed) { throw ($failed -join "`n") }
 
     if ($ModelCache -and -not (Test-Path $ModelCache)) { Copy-Item -Recurse (Join-Path $app 'models') $ModelCache }
     Write-Host '::notice title=Windows package smoke::passed: face, speech and OCR answered from the packaged files'
