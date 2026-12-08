@@ -21,8 +21,9 @@ fetch() { # <name in windows_sdks.sha256> <url>
 }
 fetch leptonica.tar.gz https://github.com/DanBloomberg/leptonica/archive/refs/tags/1.82.0.tar.gz
 fetch tesseract.tar.gz https://github.com/tesseract-ocr/tesseract/archive/refs/tags/5.3.4.tar.gz
-tar -xzf "$work/leptonica.tar.gz" -C "$work"
-tar -xzf "$work/tesseract.tar.gz" -C "$work"
+# --force-local: to tar, a Windows path's drive letter (D:/...) would otherwise name another host.
+tar --force-local -xzf "$work/leptonica.tar.gz" -C "$work"
+tar --force-local -xzf "$work/tesseract.tar.gz" -C "$work"
 
 # See build_ctranslate2_release.sh for the assembler flag.
 common=(-G Ninja -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=OFF -DSW_BUILD=OFF

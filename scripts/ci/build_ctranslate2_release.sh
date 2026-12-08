@@ -41,7 +41,8 @@ esac
 curl -fsSL --retry 3 -o "$work/onednn.tar.gz" \
   "https://github.com/oneapi-src/oneDNN/archive/refs/tags/v$onednn_version.tar.gz"
 (cd "$work" && grep "  onednn.tar.gz\$" "$pins" | sha256sum -c -)
-tar -xzf "$work/onednn.tar.gz" -C "$work"
+# --force-local: to tar, a Windows path's drive letter (D:/...) would otherwise name another host.
+tar --force-local -xzf "$work/onednn.tar.gz" -C "$work"
 cmake "${generator[@]}" -S "$work/oneDNN-$onednn_version" -B "$work/onednn-build" \
   -DCMAKE_CXX_FLAGS="$onednn_flags" \
   -DCMAKE_BUILD_TYPE=Release -DONEDNN_LIBRARY_TYPE=STATIC -DONEDNN_BUILD_EXAMPLES=OFF \
