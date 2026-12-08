@@ -23,7 +23,7 @@ commit=d44d2d069eb88c7b7804da864c10c201501cb4a9
 onednn_version=3.1.1
 jobs="${JOBS:-$(nproc)}"
 
-generator=() onednn_flags="" ct2_flags="-msse4.1"
+generator=() onednn_flags="" ct2_flags="-msse4.1" ct2_link=""
 case "$(uname -s)" in
 MINGW* | MSYS*)
   # GCC on Windows keeps the stack aligned to 16 bytes only (GCC bug 54412): an aligned AVX load
@@ -33,6 +33,9 @@ MINGW* | MSYS*)
   generator=(-G Ninja)
   onednn_flags="-Wa,-muse-unaligned-vector-move -include cstdint"
   ct2_flags="$ct2_flags -Wa,-muse-unaligned-vector-move -include cstdint"
+  # oneDNN is a static library that calls OpenMP. CMake names libgomp before it, where the Windows
+  # linker finds nothing yet to take from it; -fopenmp makes GCC add it again after everything.
+  ct2_link="-fopenmp"
   prefix="$(cygpath -m "$prefix")"
   work="$(cygpath -m "$work")"
   built="bin/libctranslate2.dll"
@@ -62,6 +65,7 @@ git -C "$work/src" submodule update --init --depth 1 third_party/spdlog third_pa
 
 rm -rf "${prefix:?}"/{include,lib,bin,licenses}
 cmake "${generator[@]}" -S "$work/src" -B "$work/build" \
+  -DCMAKE_SHARED_LINKER_FLAGS="$ct2_link" \
   -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_FLAGS="$ct2_flags" -DBUILD_CLI=OFF -DBUILD_SHARED_LIBS=ON \
   -DWITH_MKL=OFF -DWITH_DNNL=ON -DOPENMP_RUNTIME=COMP -DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
   -DCMAKE_PREFIX_PATH="$work/onednn" -DCMAKE_INSTALL_PREFIX="$prefix" -DCMAKE_INSTALL_LIBDIR=lib
