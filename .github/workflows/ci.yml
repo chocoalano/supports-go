@@ -30,6 +30,7 @@ jobs:
           go-version-file: go.mod
       - run: ./scripts/ci/run.sh vet go vet ./...
       - run: ./scripts/ci/run.sh test go test -race -count=1 ./...
+      - run: ./scripts/ci/run.sh mkl-gate ./scripts/ci/check_no_mkl_test.sh
 
   linux:
     name: package (Ubuntu - face, speech, OCR)
