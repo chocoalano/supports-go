@@ -39,7 +39,7 @@ if [[ "$role" == "speech" || "$role" == "all" ]]; then
     echo "speech production build requires FSA_NATIVE_PACKAGE_DIR/fsa-tts-helper" >&2
     exit 2
   }
-  # Only the Supertonic voices are packaged; the Piper voices carry unresolved licence terms.
+  # Supertonic 3 is the only voice model.
   [[ -s models/tts/supertonic-3/LICENSE.model-OpenRAIL-M ]] &&
     (cd models/tts && grep ' supertonic-3/' SHA256SUMS | shasum -a 256 -c - >/dev/null) || {
     echo "speech production build requires models/tts/supertonic-3, its licence, matching SHA256SUMS" >&2

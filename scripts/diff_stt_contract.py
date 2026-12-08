@@ -17,7 +17,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import diff_stt_corpus as h  # noqa: E402 - servers and HTTP client
-from httpdiff import same  # noqa: E402
+from httpdiff import as_baseline_provider, same  # noqa: E402
 
 OUT = h.EVIDENCE_DIR / "stt_contract_diff.json"
 C = h.CORPUS_DIR
@@ -25,15 +25,16 @@ C = h.CORPUS_DIR
 
 def pairs(log_dir: Path, py_model: Path, name: str, env: dict[str, str]):
     """A baseline and a Go server with the same extra settings."""
-    # The baseline has only Edge; Go now defaults to local voices (B-07). /capabilities reports
-    # the TTS provider too, so both sides are given the same one. Local voices: diff_tts_contract.py.
-    env = {"FSA_TTS_PROVIDER": "edge", **env}
+    # The baseline has only Edge; Go has no such provider (B-07). /capabilities reports the TTS
+    # provider too: Go is given a command that is never run here, and the name is the one listed
+    # difference. Speech output: diff_tts_contract.py.
     py_port, go_port = h.find_free_port(), h.find_free_port()
     d = log_dir / name
     d.mkdir()
     py = h.start_py_speech_server(py_port, py_model, d, env)
     # One model directory for both, so /capabilities names the same model.
-    go = h.start_go_speech_server(go_port, d, {"FSA_STT_MODEL": str(py_model), **env})
+    go = h.start_go_speech_server(go_port, d, {"FSA_STT_MODEL": str(py_model), "FSA_TTS_PROVIDER": "command",
+                                              "FSA_TTS_COMMAND": "/bin/cat", **env})
     for port, proc in ((py_port, py), (go_port, go)):
         deadline = time.time() + 60
         while True:
@@ -166,6 +167,8 @@ def main() -> int:
                     p = call(py_port, method, path, fields, files)
                     g = call(go_port, method, path, fields, files)
                     verdict = "same" if same(p, g) else "DIFF"
+                    if verdict == "DIFF" and same(p, as_baseline_provider(g)):
+                        verdict = "deviation:provider_name"
                     # A length measured by decoding is "at least this": it depends on where
                     # the decoder happened to be when it crossed the cap. Recorded, not hidden.
                     if verdict == "DIFF" and p[0] == g[0] and isinstance(p[1], dict):

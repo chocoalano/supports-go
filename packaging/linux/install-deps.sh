@@ -6,4 +6,4 @@ set -euo pipefail
 export DEBIAN_FRONTEND=noninteractive
 apt-get update
 apt-get install -y --no-install-recommends ca-certificates curl bzip2 tesseract-ocr \
-  libavcodec60 libavformat60 libavutil58 libswscale7 libmp3lame0
+  libavcodec60 libavformat60 libavutil58 libswscale7 libmp3lame0 libgomp1

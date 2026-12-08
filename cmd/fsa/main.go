@@ -116,8 +116,6 @@ func main() {
 	var tts speech.TextToSpeech
 	if cfg.Role.Serves(config.RoleSpeech) && cfg.TTS.Enabled {
 		switch cfg.TTS.Provider {
-		case "edge":
-			tts = speech.NewEdgeTTS(&cfg.TTS)
 		case "offline":
 			tts = speech.NewOfflineTTS(&cfg.TTS)
 		case "command":

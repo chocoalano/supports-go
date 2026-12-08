@@ -2,7 +2,7 @@
 """B-02 STT Golden Corpus Generator, Live Python-vs-Go HTTP Differential Runner, and Reliability Suite.
 
 Generates deterministic, non-biometric Indonesian/English/mixed/noisy/long/corrupt audio fixtures
-using the offline Piper TTS helper (`bin/native/fsa-tts-helper`) and FFmpeg, stores them outside
+using the offline TTS helper (`bin/native/fsa-tts-helper`) and FFmpeg, stores them outside
 the repo in `~/.cache/esas-fsa-testdata/stt_corpus/`, runs live HTTP differential tests
 against BOTH the Python baseline (`../supports`) and Go (`bin/fsa --role speech`) using the exact
 same Whisper `small` int8 model + Silero VAD v6, and runs Go STT reliability tests.
@@ -349,9 +349,9 @@ def generate_corpus(force: bool = False) -> list[dict[str, Any]]:
     tmp_dir = CORPUS_DIR / "_tmp"
     tmp_dir.mkdir(exist_ok=True)
 
-    id_voice = "id_ID-news_tts-medium"
-    en_male = "en_US-joe-medium"
-    en_female = "en_US-ljspeech-medium"
+    id_voice = "supertonic-f3-id"
+    en_male = "supertonic-m1-en"
+    en_female = "supertonic-f3-en"
 
     cases: list[dict[str, Any]] = []
 
@@ -622,7 +622,7 @@ def generate_corpus(force: bool = False) -> list[dict[str, Any]]:
     # ------------------------------------------------------------------
     sr_text = "Pengujian kualitas rekaman suara pada beberapa tingkat frekuensi sampling yang berbeda."
     sr_src = tmp_dir / "sr_base_48k.wav"
-    # Synthesize raw (22050Hz) and render directly to 48000Hz base first
+    # Synthesize raw (the voice model's 44100Hz) and render directly to 48000Hz base first
     payload = json.dumps({"text": sr_text, "voice": id_voice, "speed": 1.0}).encode("utf-8") + b"\n"
     raw_sr_wav = tmp_dir / "sr_tts_raw.wav"
     raw_sr_wav.write_bytes(run_cmd([str(TTS_HELPER), "--model-dir", str(TTS_MODEL_DIR)], stdin_bytes=payload).stdout)

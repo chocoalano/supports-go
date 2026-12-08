@@ -2,9 +2,10 @@
 # The Linux x86_64 counterpart of scripts/build_native_helpers.sh: the speech-to-text and
 # text-to-speech helpers and the PDF worker, with the libraries each needs beside it.
 #
-#   FSA_SDKS=<folder of get_linux_sdks.sh> ./scripts/ci/build_helpers_linux.sh [stt|pdfium|tts|all] [output-dir]
+#   FSA_SDKS=<folder of get_linux_sdks.sh> FSA_CT2=<prefix of build_ctranslate2_linux.sh> \
+#     ./scripts/ci/build_helpers_linux.sh [stt|pdfium|tts|all] [output-dir]
 #
-# Needs: g++ nlohmann-json3-dev zlib1g-dev
+# FSA_CT2 is needed only for stt. Needs: g++ nlohmann-json3-dev zlib1g-dev
 set -euo pipefail
 
 kind="${1:-all}"
@@ -22,11 +23,14 @@ flags=(-std=c++17 -O2 -Wall -Wextra -fstack-protector-strong -Wformat -Wformat-s
 beside=(-Wl,--disable-new-dtags -Wl,-rpath,'$ORIGIN' -Wl,-rpath-link,"$out")
 
 stt() {
-  cp -f "$sdks"/ct2/lib/* "$sdks"/openblas/* "$sdks/ort/lib/libonnxruntime.so.1" "$out/"
+  local ct2="${FSA_CT2:?set FSA_CT2 to the prefix build_ctranslate2_linux.sh filled}"
+  # Under the name the loader asks for.
+  cp -fL "$ct2/lib/libctranslate2.so.4" "$out/libctranslate2.so.4"
+  cp -f "$sdks"/openblas/* "$sdks/ort/lib/libonnxruntime.so.1" "$out/"
   "$cxx" "${flags[@]}" -DFSA_CT2_VERSION=\"4.8.2\" -DFSA_NUMPY_OPENBLAS -DFSA_NUMPY_SVML \
-    -I"$sdks/ct2/include" -I"$sdks/ort/include" -I"$root/native/stt" \
+    -I"$ct2/include" -I"$sdks/ort/include" -I"$root/native/stt" \
     "$root/native/stt/main.cpp" "$sdks/svml/svml_z0_log10_s_la.s" -o "$out/fsa-stt-helper" "${beside[@]}" \
-    -Wl,--no-as-needed "$out"/libctranslate2-*.so* "$out"/libgomp-*.so* "$out/libonnxruntime.so.1" \
+    -Wl,--no-as-needed "$out/libctranslate2.so.4" "$out/libonnxruntime.so.1" \
     "$out"/libscipy_openblas64_-*.so -lz -lpthread
 }
 

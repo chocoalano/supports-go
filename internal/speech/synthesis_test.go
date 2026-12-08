@@ -24,7 +24,7 @@ func (d doubleTTS) Synthesize(ctx context.Context, _, _, _, _ string) (io.Reader
 }
 
 func ttsSettings() *config.TTSSettings {
-	return &config.TTSSettings{Provider: "edge", DefaultVoice: "default", DefaultRate: "+0%", DefaultVolume: "+0%",
+	return &config.TTSSettings{Provider: "command", DefaultVoice: "default", DefaultRate: "+0%", DefaultVolume: "+0%",
 		MaxTextChars: 10, MaxOutput: 8, Timeout: 100 * time.Millisecond,
 		Aliases: []config.VoiceAlias{{ID: "default", ProviderVoice: "id-ID-ArdiNeural"}}}
 }

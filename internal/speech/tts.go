@@ -27,8 +27,7 @@ var (
 )
 
 // TTSProvider is deliberately provider-neutral.  The HTTP implementation is
-// suitable for a locally supervised Edge gateway or another authorized provider;
-// the command implementation supports an offline native provider without
+// suitable for another authorized provider; the command implementation supports an offline native provider without
 // smuggling Python into the production binary.
 type TTSProvider interface {
 	TextToSpeech
@@ -83,8 +82,7 @@ func (p *HTTPTTS) Synthesize(ctx context.Context, text, voice, rate, volume stri
 
 // CommandTTS uses a documented, provider-independent helper contract: the
 // helper reads one JSON request from stdin and writes an MP3 to stdout.  This
-// is useful for Piper/native Edge bridges and keeps process isolation identical
-// to FFmpeg/Tesseract/STT. It is never used as a silent/fake fallback.
+// keeps process isolation identical to FFmpeg/Tesseract/STT. It is never used as a silent/fake fallback.
 type CommandTTS struct{ cfg *config.TTSSettings }
 
 func NewCommandTTS(cfg *config.TTSSettings) *CommandTTS { return &CommandTTS{cfg: cfg} }
@@ -145,8 +143,8 @@ func LooksLikeMP3(b []byte) bool {
 }
 
 // TTSRateRange reports the signed percentage bounds accepted for speaking rate.
-// The offline VITS provider supports -50%..+100% (speed 0.5x..2.0x) natively via
-// duration scaling without pitch distortion; Edge and external providers keep -100..+100.
+// The offline provider supports -50%..+100% (speed 0.5x..2.0x) natively via
+// duration scaling without pitch distortion; external providers keep -100..+100.
 func TTSRateRange(provider string) (int, int) {
 	if provider == "offline" {
 		return -50, 100

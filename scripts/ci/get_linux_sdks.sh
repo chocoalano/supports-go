@@ -4,9 +4,10 @@
 #
 #   ./scripts/ci/get_linux_sdks.sh <dest>
 #
-# CTranslate2, OpenBLAS and PDFium are the very files the Python service installs on this
-# platform (its wheels), because the same library is what gives the same results. Nothing of
-# Python itself is used or shipped.
+# OpenBLAS and PDFium are the very files the Python service installs on this platform (its
+# wheels), because the same library is what gives the same results. Nothing of Python itself is
+# used or shipped. CTranslate2 is not downloaded: its wheel links Intel MKL, so
+# build_ctranslate2_linux.sh builds it.
 set -euo pipefail
 
 dest="${1:?usage: get_linux_sdks.sh <dest>}"
@@ -22,8 +23,6 @@ fetch() { # <name in linux_sdks.sha256> <url>
 }
 
 pypi=https://files.pythonhosted.org/packages
-fetch ct2.whl "$pypi/01/23/d72e70cac2b7c5c832a629c380235b53b20fac8c0921856bcf625b08ba44/ctranslate2-4.8.2-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl"
-fetch ct2-source.tar.gz https://github.com/OpenNMT/CTranslate2/archive/refs/tags/v4.8.2.tar.gz
 fetch numpy.whl "$pypi/8c/3d/1e1db36cfd41f895d266b103df00ca5b3cbe965184df824dec5c08c6b803/numpy-2.2.6-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl"
 fetch pypdfium2.whl "$pypi/c8/e5/2e668bc1bc6fe22f9006694b5571a2dd2c9b874d6a21d16ee839c8f7f6ea/pypdfium2-5.15.2-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.whl"
 fetch onnxruntime.nupkg https://api.nuget.org/v3-flatcontainer/microsoft.ml.onnxruntime/1.29.0/microsoft.ml.onnxruntime.1.29.0.nupkg
@@ -33,13 +32,8 @@ svml=https://raw.githubusercontent.com/numpy/SVML/32bf2a98420762a63ab418aaa0a7d6
 fetch svml_z0_log10_s_la.s "$svml/linux/avx512/svml_z0_log10_s_la.s"
 fetch svml-LICENSE "$svml/LICENSE"
 
-rm -rf "$dest"/{ct2,openblas,pdfium,ort,sherpa,svml,licenses}
-mkdir -p "$dest"/{ct2/lib,openblas,pdfium,ort/{include,lib},sherpa,svml,licenses/{pdfium,openblas}}
-
-unzip -qj "$work/ct2.whl" 'ctranslate2.libs/*' -d "$dest/ct2/lib"
-tar -xzf "$work/ct2-source.tar.gz" -C "$work"
-cp -R "$work/CTranslate2-4.8.2/include" "$dest/ct2/include"
-cp "$work/CTranslate2-4.8.2/LICENSE" "$dest/licenses/LICENSE.ctranslate2"
+rm -rf "$dest"/{openblas,pdfium,ort,sherpa,svml,licenses}
+mkdir -p "$dest"/{openblas,pdfium,ort/{include,lib},sherpa,svml,licenses/{pdfium,openblas}}
 
 unzip -qj "$work/numpy.whl" 'numpy.libs/*' -d "$dest/openblas"
 unzip -qj "$work/numpy.whl" 'numpy-2.2.6.dist-info/LICENSE.txt' -d "$dest/licenses/openblas"

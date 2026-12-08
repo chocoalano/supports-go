@@ -1,0 +1,59 @@
+#!/usr/bin/env bash
+# Build the CTranslate2 the speech-to-text helper links on Linux x86_64, from source and without
+# Intel MKL. The published wheel the Python service installs links MKL, which is not open source.
+#
+#   ./scripts/ci/build_ctranslate2_linux.sh <prefix>
+#
+# The options are the ones that wheel is built with, less MKL and CUDA: oneDNN (Apache-2.0) does
+# the int8 matrix products, as it already does for the wheel on processors that are not Intel's.
+#
+# Needs: git cmake g++ curl
+set -euo pipefail
+
+prefix="${1:?usage: build_ctranslate2_linux.sh <prefix>}"
+mkdir -p "$prefix"
+prefix="$(cd "$prefix" && pwd)"
+pins="$(cd "$(dirname "$0")" && pwd)/linux_sdks.sha256"
+work="$(mktemp -d)"
+trap 'rm -rf "$work"' EXIT
+
+version=4.8.2
+commit=d44d2d069eb88c7b7804da864c10c201501cb4a9
+onednn_version=3.1.1
+jobs="${JOBS:-$(nproc)}"
+
+curl -fsSL --retry 3 -o "$work/onednn.tar.gz" \
+  "https://github.com/oneapi-src/oneDNN/archive/refs/tags/v$onednn_version.tar.gz"
+(cd "$work" && grep "  onednn.tar.gz\$" "$pins" | sha256sum -c -)
+tar -xzf "$work/onednn.tar.gz" -C "$work"
+cmake -S "$work/oneDNN-$onednn_version" -B "$work/onednn-build" \
+  -DCMAKE_BUILD_TYPE=Release -DONEDNN_LIBRARY_TYPE=STATIC -DONEDNN_BUILD_EXAMPLES=OFF \
+  -DONEDNN_BUILD_TESTS=OFF -DONEDNN_ENABLE_WORKLOAD=INFERENCE \
+  -DONEDNN_ENABLE_PRIMITIVE="CONVOLUTION;REORDER" -DONEDNN_BUILD_GRAPH=OFF \
+  -DCMAKE_INSTALL_PREFIX="$work/onednn" -DCMAKE_INSTALL_LIBDIR=lib
+cmake --build "$work/onednn-build" -j "$jobs"
+cmake --install "$work/onednn-build"
+
+git clone --depth 1 --branch "v$version" https://github.com/OpenNMT/CTranslate2.git "$work/src"
+got="$(git -C "$work/src" rev-parse HEAD)"
+[ "$got" = "$commit" ] || { echo "source is $got, expected $commit" >&2; exit 2; }
+# Only what this configuration compiles, each at the commit the tag records.
+git -C "$work/src" submodule update --init --depth 1 third_party/spdlog third_party/cpu_features
+
+rm -rf "${prefix:?}"/{include,lib,licenses}
+cmake -S "$work/src" -B "$work/build" \
+  -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_FLAGS="-msse4.1" -DBUILD_CLI=OFF -DBUILD_SHARED_LIBS=ON \
+  -DWITH_MKL=OFF -DWITH_DNNL=ON -DOPENMP_RUNTIME=COMP -DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
+  -DCMAKE_PREFIX_PATH="$work/onednn" -DCMAKE_INSTALL_PREFIX="$prefix" -DCMAKE_INSTALL_LIBDIR=lib
+cmake --build "$work/build" -j "$jobs"
+cmake --install "$work/build"
+[ -s "$prefix/lib/libctranslate2.so.$version" ] || { echo "no libctranslate2.so.$version was built" >&2; exit 2; }
+"$(dirname "$0")/check_no_mkl.sh" "$prefix/lib"
+
+mkdir -p "$prefix/licenses"
+cp "$work/src/LICENSE" "$prefix/licenses/LICENSE.ctranslate2"
+cp "$work/src/third_party/spdlog/LICENSE" "$prefix/licenses/LICENSE.spdlog"
+cp "$work/src/third_party/cpu_features/LICENSE" "$prefix/licenses/LICENSE.cpu_features"
+cp "$work/oneDNN-$onednn_version/LICENSE" "$prefix/licenses/LICENSE.onednn"
+cp "$work/oneDNN-$onednn_version/THIRD-PARTY-PROGRAMS" "$prefix/licenses/NOTICES.onednn.txt"
+echo "CTranslate2 $version without MKL in $prefix"

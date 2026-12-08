@@ -9,6 +9,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
@@ -66,7 +67,7 @@ func fakeSupertonic(t *testing.T, voices ...string) (*config.TTSSettings, string
 }
 
 func TestOfflineSupertonicReadiness(t *testing.T) {
-	// Edge voice names from an existing deployment's FSA_TTS_VOICE_ALIASES are accepted.
+	// The baseline's voice names in an existing deployment's FSA_TTS_VOICE_ALIASES are accepted.
 	cfg, _ := fakeSupertonic(t, "supertonic-m1-id", "supertonic-f3-en", "id-ID-ArdiNeural", "id-ID-GadisNeural")
 	if r := NewOfflineTTS(cfg).Ready(); r != "" {
 		t.Fatalf("ready: %q", r)
@@ -149,7 +150,7 @@ func TestOfflineSupertonicNativeSynthesis(t *testing.T) {
 			t.Fatal(err)
 		}
 		m := probeAndMeasureMP3(t, b)
-		// The format the baseline's Edge provider returns.
+		// The format the baseline returns.
 		if m.Codec != "mp3" || m.Channels != 1 || m.SampleRate != 24000 {
 			t.Fatalf("%s: format %+v", voice, m)
 		}
@@ -168,5 +169,52 @@ func TestOfflineSupertonicNativeSynthesis(t *testing.T) {
 	slow, fast := say("supertonic-m1-id", text, "-30%"), say("supertonic-m1-id", text, "+50%")
 	if slow.Duration <= fast.Duration*1.5 {
 		t.Fatalf("rate has no effect: slow=%.2fs fast=%.2fs", slow.Duration, fast.Duration)
+	}
+
+	volume := func(v string) float64 {
+		r, err := p.Synthesize(context.Background(), text, "supertonic-m1-id", "+0%", v)
+		if err != nil {
+			t.Fatalf("volume %s: %v", v, err)
+		}
+		return probeAndMeasureMP3(t, mustReadAll(t, r)).RMSdBFS
+	}
+	if quiet, loud := volume("-60%"), volume("+50%"); loud <= quiet+5 {
+		t.Fatalf("volume has no effect: quiet=%.2f dBFS loud=%.2f dBFS", quiet, loud)
+	}
+
+	// Requests at once each run in their own process.
+	var wg sync.WaitGroup
+	for i := range 4 {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			r, err := p.Synthesize(context.Background(), fmt.Sprintf("Permintaan nomor %d selesai.", i+1), "supertonic-m1-id", "+0%", "+0%")
+			if err != nil {
+				t.Errorf("request %d: %v", i, err)
+				return
+			}
+			if b, err := io.ReadAll(r); err != nil || !LooksLikeMP3(b) {
+				t.Errorf("request %d: no MP3 (%d bytes, %v)", i, len(b), err)
+			}
+		}()
+	}
+	wg.Wait()
+}
+
+// Piper voices are not used: the licence terms of their data are unclear. Provisioning one by
+// hand must not bring it back.
+func TestOfflineRefusesPiperVoices(t *testing.T) {
+	cfg, _ := fakeSupertonic(t, "id_ID-news_tts-medium")
+	dir := filepath.Join(cfg.OfflineModelDir, "id_ID-news_tts-medium")
+	if err := os.MkdirAll(dir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	for _, name := range []string{"id_ID-news_tts-medium.onnx", "tokens.txt"} {
+		if err := os.WriteFile(filepath.Join(dir, name), []byte("x"), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if r := NewOfflineTTS(cfg).Ready(); r != "voice_not_configured" {
+		t.Fatalf("ready = %q", r)
 	}
 }

@@ -110,3 +110,18 @@ def report(results, out=None):
     print(f"\n{len(results) - len(bad) - dl}/{len(results)} identical, {dl} decoder-delta, {len(bad)} DIFF")
     if out: json.dump({"mismatches": len(bad), "cases": results}, open(out, "w"), indent=1)
     return 1 if bad else 0
+
+
+def as_baseline_provider(value):
+    """Go's capabilities with the speech output provider named as the baseline names its own.
+
+    Go has no `edge` provider, so the contract scripts run it with `command` and list this one
+    difference."""
+    if isinstance(value, dict):
+        out = {k: as_baseline_provider(v) for k, v in value.items()}
+        if isinstance(out.get("tts"), dict) and out["tts"].get("provider") == "command":
+            out["tts"] = {**out["tts"], "provider": "edge"}
+        return out
+    if isinstance(value, (list, tuple)):
+        return type(value)(as_baseline_provider(v) for v in value)
+    return value

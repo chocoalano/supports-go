@@ -24,8 +24,8 @@ import (
 
 // OfflineTTS synthesizes speech offline using the native C++ helper (fsa-tts-helper,
 // backed by Apache-2.0 sherpa-onnx v2.x) plus FFmpeg for volume adjustment and MP3
-// encoding. Zero Python is used at runtime. The default voices are Supertonic 3
-// (OpenRAIL-M model); Piper VITS voices remain available when configured explicitly.
+// encoding. Zero Python is used at runtime. The voices are Supertonic 3 (OpenRAIL-M
+// model: free, with use restrictions).
 //
 // Each synthesis call runs in isolated child processes through internal/process so
 // timeouts, client disconnects, and output caps kill and reap the entire child
@@ -99,7 +99,7 @@ func (p *OfflineTTS) Ready() string {
 	seen := map[string]bool{}
 	for _, alias := range p.cfg.Aliases {
 		voice := resolveOfflineVoice(alias.ProviderVoice)
-		if !validOfflineVoice(voice) {
+		if !supertonicVoiceRE.MatchString(voice) {
 			return "voice_not_configured"
 		}
 		if seen[voice] {
@@ -113,42 +113,23 @@ func (p *OfflineTTS) Ready() string {
 	return ""
 }
 
-func (p *OfflineTTS) requiredFiles(voice string) []string {
-	if strings.HasPrefix(voice, supertonicPrefix) {
-		files := []string{"duration_predictor.int8.onnx", "text_encoder.int8.onnx",
-			"vector_estimator.int8.onnx", "vocoder.int8.onnx", "tts.json", "unicode_indexer.bin", "voice.bin"}
-		for i := range files {
-			files[i] = "supertonic-3/" + files[i]
-		}
-		return files
-	}
-	required := []string{
-		filepath.ToSlash(filepath.Join(voice, voice+".onnx")),
-		filepath.ToSlash(filepath.Join(voice, "tokens.txt")),
-	}
-	if !isIndonesianVoice(voice) {
-		voiceLex := filepath.ToSlash(filepath.Join(voice, "lexicon.txt"))
-		if isRegularFile(filepath.Join(p.modelDir, filepath.FromSlash(voiceLex))) {
-			required = append(required, voiceLex)
-		} else {
-			required = append(required, "lexicon-en-us.txt")
-		}
-	}
-	return required
+// Every voice is a style inside the one model.
+var supertonicModel = []string{
+	"supertonic-3/duration_predictor.int8.onnx", "supertonic-3/text_encoder.int8.onnx",
+	"supertonic-3/vector_estimator.int8.onnx", "supertonic-3/vocoder.int8.onnx",
+	"supertonic-3/tts.json", "supertonic-3/unicode_indexer.bin", "supertonic-3/voice.bin",
 }
 
 func (p *OfflineTTS) checkVoiceFiles(voice string) string {
-	if strings.HasPrefix(voice, supertonicPrefix) && !supertonicVoiceRE.MatchString(voice) {
+	if !supertonicVoiceRE.MatchString(voice) {
 		return "voice_not_configured"
 	}
-	required := p.requiredFiles(voice)
-	for _, rel := range required {
-		full := filepath.Join(p.modelDir, filepath.FromSlash(rel))
-		if !isRegularFile(full) {
+	for _, rel := range supertonicModel {
+		if !isRegularFile(filepath.Join(p.modelDir, filepath.FromSlash(rel))) {
 			return "model_not_provisioned"
 		}
 	}
-	if err := p.verifyPinnedChecksums(required); err != nil {
+	if err := p.verifyPinnedChecksums(supertonicModel); err != nil {
 		return "model_not_verified"
 	}
 	return ""
@@ -208,7 +189,7 @@ func (p *OfflineTTS) Synthesize(ctx context.Context, text, providerVoice, rate, 
 		return nil, fmt.Errorf("%w: %s", ErrTTSNotReady, reason)
 	}
 	voice := resolveOfflineVoice(providerVoice)
-	if !validOfflineVoice(voice) {
+	if !supertonicVoiceRE.MatchString(voice) {
 		return nil, fmt.Errorf("%w: voice_not_configured", ErrTTSProvider)
 	}
 	if reason := p.checkVoiceFiles(voice); reason != "" {
@@ -249,8 +230,7 @@ func (p *OfflineTTS) Synthesize(ctx context.Context, text, providerVoice, rate, 
 		maxWAV = 128 << 20
 	}
 
-	supertonic := strings.HasPrefix(voice, supertonicPrefix)
-	if supertonic && strings.HasSuffix(voice, "-id") {
+	if strings.HasSuffix(voice, "-id") {
 		text = spokenIndonesian(text)
 	}
 
@@ -295,15 +275,11 @@ func (p *OfflineTTS) Synthesize(ctx context.Context, text, providerVoice, rate, 
 		}
 		ffArgs = append(ffArgs, "-af", fmt.Sprintf("volume=%.4f", gain))
 	}
-	bitrate := "64k"
-	if supertonic {
-		// The format the baseline's Edge provider returns: 24 kHz mono, 48 kbit/s.
-		ffArgs = append(ffArgs, "-ar", "24000")
-		bitrate = "48k"
-	}
+	// The format the baseline returns: 24 kHz mono, 48 kbit/s.
 	ffArgs = append(ffArgs,
+		"-ar", "24000",
 		"-c:a", "libmp3lame",
-		"-b:a", bitrate,
+		"-b:a", "48k",
 		"-ac", "1",
 		"-f", "mp3", "pipe:1",
 	)
@@ -334,41 +310,22 @@ func classifyProcessError(err error) error {
 	return ErrTTSProvider
 }
 
-func validOfflineVoice(v string) bool {
-	if v == "" || len(v) > 128 || strings.Contains(v, "..") {
-		return false
-	}
-	for i := 0; i < len(v); i++ {
-		c := v[i]
-		if c == '/' || c == '\\' || c < 0x20 || c == 0x7f {
-			return false
-		}
-	}
-	return true
-}
-
-const supertonicPrefix = "supertonic-"
-
 // supertonic-<f|m><1..5>-<language>, e.g. supertonic-m1-id.
 var supertonicVoiceRE = regexp.MustCompile(`^supertonic-[fm][1-5]-[a-z]{2}$`)
 
-// edgeVoiceStandIns lets a deployment that moves from the edge provider keep its
-// FSA_TTS_VOICE_ALIASES: the baseline's two voices map to a voice of the same gender.
-var edgeVoiceStandIns = map[string]string{
+// baselineVoices lets a deployment keep the FSA_TTS_VOICE_ALIASES it had with the baseline:
+// its two voice names map to a local voice of the same gender.
+var baselineVoices = map[string]string{
 	"id-ID-ArdiNeural":  "supertonic-m1-id",
 	"id-ID-GadisNeural": "supertonic-f3-id",
 }
 
 func resolveOfflineVoice(name string) string {
 	name = strings.TrimSpace(name)
-	if v, ok := edgeVoiceStandIns[name]; ok {
+	if v, ok := baselineVoices[name]; ok {
 		return v
 	}
 	return name
-}
-
-func isIndonesianVoice(v string) bool {
-	return strings.HasPrefix(v, "id_") || strings.HasPrefix(v, "id-")
 }
 
 func isRegularFile(path string) bool {

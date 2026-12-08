@@ -2,7 +2,8 @@
 # Assemble the Linux x86_64 package: the service built against our OpenCV, the helpers, FFmpeg,
 # the libraries they load and their licences. Models are not in it (get-models.sh).
 #
-#   ./scripts/ci/package_linux.sh <opencv-prefix> <ffmpeg-prefix> <sdks> <out-dir>
+#   FSA_CT2=<prefix of build_ctranslate2_linux.sh> \
+#     ./scripts/ci/package_linux.sh <opencv-prefix> <ffmpeg-prefix> <sdks> <out-dir>
 #
 # bin/native must already hold the helpers (build_helpers_linux.sh). Needs: patchelf
 set -euo pipefail
@@ -43,6 +44,7 @@ cp -R packaging/linux/model-manifests "$pkg/model-manifests"
 chmod +x "$pkg"/*.sh
 
 cp -R "$sdks/licenses/." "$pkg/licenses/"
+cp "${FSA_CT2:?set FSA_CT2 to the prefix build_ctranslate2_linux.sh filled}"/licenses/* "$pkg/licenses/"
 cp "$opencv"/licenses/* "$pkg/licenses/"
 cp "$ffmpeg/COPYING.LGPLv2.1" "$pkg/licenses/COPYING.ffmpeg-LGPLv2.1"
 cp "$ffmpeg/SOURCE.txt" "$pkg/licenses/SOURCE.ffmpeg.txt"
@@ -51,8 +53,9 @@ cp third_party/notices/*LICENSE* third_party/notices/*NOTICE* "$pkg/licenses/"
 cat > "$pkg/licenses/COMPONENTS.txt" <<'LIST'
 Third-party components in this package. This list is not a legal review.
 
-CTranslate2 4.8.2    MIT; this build links Intel oneMKL (Intel Simplified Software License)
-                     https://github.com/OpenNMT/CTranslate2
+CTranslate2 4.8.2    MIT; built from source without Intel MKL  https://github.com/OpenNMT/CTranslate2
+                     with spdlog (MIT) and cpu_features (Apache-2.0)
+oneDNN 3.1.1         Apache-2.0; inside libctranslate2  https://github.com/oneapi-src/oneDNN
 OpenBLAS (NumPy)     BSD-3-Clause; libgfortran/libquadmath under the GCC runtime terms
 Intel SVML (NumPy)   BSD-3-Clause; one log10 routine inside fsa-stt-helper
 ONNX Runtime         MIT (1.29.0 for speech-to-text; the copy inside sherpa-onnx for speech output)
@@ -61,6 +64,8 @@ PDFium               BSD-3-Clause / Apache-2.0
 OpenCV 4.14.0        Apache-2.0  https://github.com/opencv/opencv
 FFmpeg 8.1.4         LGPL-2.1-or-later; see SOURCE.ffmpeg.txt
 LIST
+
+./scripts/ci/check_no_mkl.sh "$pkg"
 
 (cd "$pkg" && find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS)
 # A tar file, because a plain artifact upload loses the executable bits and the library links.

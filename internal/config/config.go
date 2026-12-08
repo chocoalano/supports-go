@@ -527,9 +527,9 @@ func loadSpeech(s *Settings, p *parser) {
 
 	v := &s.TTS
 	v.Enabled = p.boolean("FSA_TTS_ENABLED", false)
-	// The baseline's only provider is edge, which no longer answers this client; the
-	// default here is the local model, which needs no account and costs nothing.
-	v.Provider = p.enum("FSA_TTS_PROVIDER", "offline", "edge", "offline", "command", "http")
+	// The default is the local model, which needs no account and costs nothing. The baseline's
+	// edge provider is not offered: it used Microsoft's service through an unofficial route.
+	v.Provider = p.enum("FSA_TTS_PROVIDER", "offline", "offline", "command", "http")
 	v.Endpoint = p.str("FSA_TTS_ENDPOINT", "")
 	v.Command = p.str("FSA_TTS_COMMAND", "")
 	v.OfflineModelDir = p.str("FSA_TTS_OFFLINE_MODEL_DIR", "")
@@ -710,7 +710,6 @@ var (
 	commitRE        = regexp.MustCompile(`^[0-9a-f]{40}$`)
 	voiceAliasID    = regexp.MustCompile(`^[a-z0-9][a-z0-9_-]{0,63}$`)
 	providerVoice   = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9 _.,()-]{0,127}$`)
-	edgeVoice       = regexp.MustCompile(`^(?:[a-z]{2,}-[A-Z]{2,}-[A-Za-z0-9-]*Neural|Microsoft Server Speech Text to Speech Voice \([A-Za-z0-9-]+, ?[A-Za-z0-9-]+\))$`)
 	prosodyRE       = regexp.MustCompile(`^[+-]\d{1,3}%$`)
 	ocrLangRE       = regexp.MustCompile(`^[a-z]{3}(?:_[a-z]{2,8})?$`)
 	sttDevices      = []string{"cpu", "cuda", "auto"}
@@ -871,8 +870,6 @@ func speechProblems(s *Settings) []string {
 			p = append(p, fmt.Sprintf("voice alias %q has no provider_voice", a.ID))
 		case !providerVoice.MatchString(a.ProviderVoice):
 			p = append(p, fmt.Sprintf("voice alias %q: provider_voice holds characters that are not part of a voice name", a.ID))
-		case v.Provider == "edge" && !edgeVoice.MatchString(a.ProviderVoice):
-			p = append(p, fmt.Sprintf("voice alias %q: provider_voice is not a voice name the edge provider accepts", a.ID))
 		}
 		if strings.TrimSpace(a.Label) == "" || strings.TrimSpace(a.Language) == "" {
 			p = append(p, fmt.Sprintf("voice alias %q needs a label and a language", a.ID))

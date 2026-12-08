@@ -4,9 +4,8 @@ comparing status, the whole body and the headers a caller reads.
 
 No request reaches Microsoft. What is compared is the service around the provider, so the provider
 is replaced on both sides by the same test double, which acts on the first word of the text:
-the baseline gets a stand-in `edge_tts` module, Go gets `FSA_TTS_PROVIDER=command`. Cases that
-never reach a provider run against Go's real `edge` configuration. Neither double is production
-code, and nothing here says anything about the Edge protocol itself.
+the baseline gets a stand-in `edge_tts` module, Go gets `FSA_TTS_PROVIDER=command` (it has no
+`edge` provider: see the deviations listed in `record`). Neither double is production code.
 
 Needs bin/fsa. Writes docs/evidence/tts_contract_diff.json. Exit status 1 when anything differs.
 """
@@ -25,7 +24,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import diff_stt_corpus as h  # noqa: E402 - ports, process handling, locations
-from httpdiff import same  # noqa: E402
+from httpdiff import as_baseline_provider, same  # noqa: E402
 
 OUT = h.EVIDENCE_DIR / "tts_contract_diff.json"
 GO_BIN = h.REPO_ROOT / "bin" / "fsa"
@@ -258,8 +257,8 @@ def groups():
         "provider_timeout": say({"text": "slow"}),
         "provider_too_big": say({"text": "big"}),
     }
-    return [("contract", {}, "edge", contract), ("disabled", {"FSA_TTS_ENABLED": "false"}, "edge", disabled),
-            ("custom", custom_env, "edge", custom), ("provider", provider_env, "command", provider)]
+    return [("contract", {}, "command", contract), ("disabled", {"FSA_TTS_ENABLED": "false"}, "command", disabled),
+            ("custom", custom_env, "command", custom), ("provider", provider_env, "command", provider)]
 
 
 BOOT = {  # settings both must refuse, or both accept
@@ -299,6 +298,12 @@ def main() -> int:
         # UnicodeEncodeError, a 502 - so Go is the more lenient of the two.
         if verdict == "DIFF" and name == "ok_lone_surrogate" and p["status"] == g["status"] == 200:
             verdict = "deviation:lone_surrogate_replaced"
+        # Go has no edge provider, so capabilities names another one,
+        if verdict == "DIFF" and same(p, as_baseline_provider(g)):
+            verdict = "deviation:provider_name"
+        # and does not hold voice names to Microsoft's format.
+        if verdict == "DIFF" and name == "alias_bad_provider_voice" and (p, g) == ("refuses", "boots"):
+            verdict = "deviation:edge_voice_names_not_checked"
         results.append({"group": group, "case": name, "verdict": verdict, "python": p, "go": g})
         print(f"{verdict[:9]:9s} {group}/{name}")
         if verdict != "same":
@@ -344,7 +349,7 @@ def main() -> int:
             verdicts = []
             for side in ("py", "go"):
                 port = h.find_free_port()
-                proc = start(side, port, work / f"boot-{name}", env, doubles, "edge")
+                proc = start(side, port, work / f"boot-{name}", env, doubles, "command")
                 verdicts.append("boots" if wait_up(port, proc, 20) else "refuses")
                 h.stop_proc(proc)
             record("boot", name, *verdicts)

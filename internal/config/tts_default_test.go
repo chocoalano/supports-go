@@ -1,12 +1,13 @@
 package config
 
 import (
+	"strings"
 	"testing"
 	"time"
 )
 
-// Edge no longer answers the Go client and a paid service is not an option, so the
-// offline model is the default. It keeps the baseline's voice ids and labels.
+// Speech output runs on this host: a paid service is not an option. The offline model keeps
+// the baseline's voice ids and labels.
 func TestTTSDefaultsToTheOfflineModel(t *testing.T) {
 	load := func(env map[string]string) *Settings {
 		t.Helper()
@@ -47,8 +48,14 @@ func TestTTSDefaultsToTheOfflineModel(t *testing.T) {
 	if explicit.TTS.Timeout != 30*time.Second || explicit.TTS.Gate.MaxConcurrent != 4 {
 		t.Errorf("explicit settings = %s, %d", explicit.TTS.Timeout, explicit.TTS.Gate.MaxConcurrent)
 	}
-	edge := load(map[string]string{"FSA_API_KEYS": "t:s", "FSA_TTS_PROVIDER": "edge"})
-	if edge.TTS.Timeout != 30*time.Second || edge.TTS.Gate.MaxConcurrent != 4 || edge.TTS.Aliases[0].ProviderVoice != "id-ID-ArdiNeural" {
-		t.Errorf("edge settings changed: %s %+v", edge.TTS.Timeout, edge.TTS.Aliases)
+}
+
+// The baseline's edge provider used Microsoft's service through an unofficial route, which is
+// not something this project may do. The setting is refused, not silently replaced.
+func TestTTSRefusesTheEdgeProvider(t *testing.T) {
+	env := map[string]string{"FSA_API_KEYS": "t:s", "FSA_TTS_PROVIDER": "edge"}
+	_, err := LoadFrom(func(k string) (string, bool) { v, ok := env[k]; return v, ok }, "speech")
+	if err == nil || !strings.Contains(err.Error(), "FSA_TTS_PROVIDER") {
+		t.Fatalf("err = %v", err)
 	}
 }

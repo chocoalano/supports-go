@@ -2,7 +2,7 @@ name: ci
 
 on:
   push:
-    branches: [main]
+    branches: [main, 'build/**']
     tags: ['v*']
   pull_request:
   workflow_dispatch:
@@ -83,6 +83,19 @@ jobs:
         with:
           path: .sdks
           key: ${{ steps.sdks.outputs.cache-primary-key }}
+      # Built from source: the published library links Intel MKL.
+      - id: ct2
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .ct2
+          key: ct2-ubuntu-24.04-${{ hashFiles('scripts/ci/build_ctranslate2_linux.sh', 'scripts/ci/linux_sdks.sha256') }}
+      - if: steps.ct2.outputs.cache-hit != 'true'
+        run: ./scripts/ci/run.sh ctranslate2 ./scripts/ci/build_ctranslate2_linux.sh "$PWD/.ct2"
+      - if: steps.ct2.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .ct2
+          key: ${{ steps.ct2.outputs.cache-primary-key }}
       - id: models
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
@@ -96,9 +109,9 @@ jobs:
           path: models
           key: ${{ steps.models.outputs.cache-primary-key }}
       - name: build the helpers
-        run: FSA_SDKS="$PWD/.sdks" ./scripts/ci/run.sh helpers ./scripts/ci/build_helpers_linux.sh all
+        run: FSA_SDKS="$PWD/.sdks" FSA_CT2="$PWD/.ct2" ./scripts/ci/run.sh helpers ./scripts/ci/build_helpers_linux.sh all
       - name: build and package
-        run: ./scripts/ci/run.sh package ./scripts/ci/package_linux.sh "$PWD/.opencv" "$PWD/.ffmpeg" "$PWD/.sdks" "$PWD/dist"
+        run: FSA_CT2="$PWD/.ct2" ./scripts/ci/run.sh package ./scripts/ci/package_linux.sh "$PWD/.opencv" "$PWD/.ffmpeg" "$PWD/.sdks" "$PWD/dist"
       - name: smoke test on a bare Ubuntu
         run: >-
           ./scripts/ci/run.sh smoke docker run --rm
