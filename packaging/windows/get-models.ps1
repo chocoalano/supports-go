@@ -27,9 +27,18 @@ $voices = 'https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/sh
 $voicesSha = '82fa96f91c4ef8abaae3a14a3f4153facf88bed821d1f7331cec2700f432c427'
 $voiceLicense = 'https://huggingface.co/Supertone/supertonic-3/resolve/3cadd1ee6394adea1bd021217a0e650ede09a323/LICENSE'
 
+# Not Get-FileHash: Windows PowerShell started from PowerShell 7 inherits its module path and then
+# does not find it.
+function Get-Sha256([string]$path) {
+    $sha = [System.Security.Cryptography.SHA256]::Create()
+    $stream = [IO.File]::OpenRead($path)
+    try { -join ($sha.ComputeHash($stream) | ForEach-Object { $_.ToString('x2') }) }
+    finally { $stream.Dispose(); $sha.Dispose() }
+}
+
 function Test-Model([string]$name) {
     $path = Join-Path $models $name
-    (Test-Path $path) -and ((Get-FileHash $path -Algorithm SHA256).Hash -eq $sums[$name])
+    (Test-Path $path) -and ((Get-Sha256 $path) -eq $sums[$name])
 }
 
 function Save-Url([string]$url, [string]$path) {
@@ -79,7 +88,7 @@ function Get-SpeechModels {
         try {
             $archive = Join-Path $work 'voices.tar.bz2'
             Save-Url $voices $archive
-            if ((Get-FileHash $archive -Algorithm SHA256).Hash -ne $voicesSha) { throw 'checksum mismatch: the voice model archive' }
+            if ((Get-Sha256 $archive) -ne $voicesSha) { throw 'checksum mismatch: the voice model archive' }
             & $tar -xjf $archive -C $work
             if ($LASTEXITCODE -ne 0) { throw "could not unpack the voice model (tar $LASTEXITCODE)" }
             $from = Join-Path $work 'sherpa-onnx-supertonic-3-tts-int8-2026-05-11'
