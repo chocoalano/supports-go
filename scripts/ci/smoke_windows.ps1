@@ -157,3 +157,5 @@ finally {
     # Each service is a child of its PowerShell: end the whole tree.
     foreach ($service in $services.Values) { & taskkill.exe /F /T /PID $service.Process.Id 2>&1 | Out-Null }
 }
+# Not whatever taskkill left behind: reaching this line means every check passed.
+exit 0

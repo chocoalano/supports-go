@@ -25,7 +25,9 @@ done
 # own DLLs are not copied.
 runtime() { # <folder>
   for _ in 1 2; do
-    for file in "$1"/*.exe "$1"/*.dll; do [ -e "$file" ] && ldd "$file"; done |
+    # An "if", not "&&": a folder without a DLL yet leaves the pattern as it is, and a failing test
+    # as the loop's last command would end the script without a word.
+    for file in "$1"/*.exe "$1"/*.dll; do if [ -e "$file" ]; then ldd "$file"; fi; done |
       awk '$3 ~ /^\/ucrt64\// {print $3}' | sort -u | while read -r dll; do cp -n "$dll" "$1/" || true; done
   done
 }
