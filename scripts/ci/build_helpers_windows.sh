@@ -30,6 +30,9 @@ runtime() { # <folder>
     for file in "$1"/*.exe "$1"/*.dll; do ldd "$file"; done |
       awk '$3 ~ /^\/ucrt64\// {print $3}' | sort -u | while read -r dll; do cp -n "$dll" "$1/" || true; done
   done
+  for file in "$1"/*.exe; do
+    if ldd "$file" | grep 'not found'; then echo "$file would not start: a DLL it loads is missing" >&2; exit 1; fi
+  done
 }
 
 cp "$sdks"/pdfium/pdfium.dll "$out/pdfium/"
@@ -42,11 +45,14 @@ g++ "${flags[@]}" -I"$sdks/sherpa/include" \
   "$root/native/tts/main.cpp" "$work/utf8.o" "$out/tts/sherpa-onnx-c-api.dll" -o "$out/tts/fsa-tts-helper.exe"
 runtime "$out/tts"
 
-cp "$ct2"/bin/libctranslate2.dll "$sdks"/ort/lib/onnxruntime.dll "$sdks"/openblas/*.dll "$out/stt/"
+cp "$ct2"/bin/libctranslate2.dll "$sdks"/ort/lib/onnxruntime.dll "$out/stt/"
+# NumPy's wheel renames the file (a hash is added) but not the name inside the DLL, which is the
+# one the linker writes into the helper.
+cp "$sdks"/openblas/libscipy_openblas64_-*.dll "$out/stt/libscipy_openblas64_.dll"
 g++ "${flags[@]}" -DFSA_CT2_VERSION=\"4.8.2\" -DFSA_NUMPY_OPENBLAS -include "$root/native/windows/ort_sal.h" \
   -I"$ct2/include" -I"$sdks/ort/include" -I"$root/native/stt" \
   "$root/native/stt/main.cpp" "$work/utf8.o" -o "$out/stt/fsa-stt-helper.exe" \
-  "$ct2/lib/libctranslate2.dll.a" "$out/stt/onnxruntime.dll" "$out"/stt/libscipy_openblas64_*.dll -lz
+  "$ct2/lib/libctranslate2.dll.a" "$out/stt/onnxruntime.dll" "$out/stt/libscipy_openblas64_.dll" -lz
 runtime "$out/stt"
 
 echo "built the native helpers in $out"
