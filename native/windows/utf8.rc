@@ -1,0 +1,3 @@
+// Each helper takes its arguments and paths as UTF-8, whatever the PC's own code page is
+// (Windows 10 1903 or later). 1 24 = the executable's manifest.
+1 24 "utf8.manifest"

@@ -19,8 +19,16 @@
 #include <fpdfview.h>
 #include <nlohmann/json.hpp>
 
+#ifdef _WIN32
+#define NOMINMAX
+#define WIN32_LEAN_AND_MEAN
+#include <windows.h>
+#include <io.h>
+#else
 #include <sys/resource.h>
+#endif
 #include <sys/stat.h>
+#include <sys/types.h>
 #include <fcntl.h>
 #include <unistd.h>
 
@@ -84,7 +92,8 @@ int out_fd = -1;
 void write_all(const void* data, size_t size) {
   const char* at = static_cast<const char*>(data);
   while (size > 0) {
-    ssize_t n = ::write(out_fd, at, size);
+    // Windows' write takes at most an int's worth at a time.
+    const auto n = ::write(out_fd, at, static_cast<unsigned>(std::min<size_t>(size, 1u << 28)));
     if (n < 0) {
       if (errno == EINTR) continue;
       std::_Exit(3);  // nobody is reading
@@ -272,12 +281,48 @@ void render(const Document& document, int index, int dpi, const json& white_out,
 
 // ---------------------------------------------------------------------------------------------
 
+#ifdef _WIN32
+constexpr const char* kNull = "NUL";
+
+// A job object around this process alone: committed memory and CPU time are bounded as the
+// rlimits bound them elsewhere, and no second process may be started. The handle is never closed,
+// so the limits last as long as the process. false: the limits could not be put on.
+bool confine(long cpu_seconds, long memory_mb) {
+  // A crash must not stop to show a dialog, nor offer to keep a dump of someone's pages.
+  SetErrorMode(SEM_FAILCRITICALERRORS | SEM_NOGPFAULTERRORBOX);
+  // The pipes carry bytes: no newline translation.
+  if (_setmode(0, _O_BINARY) < 0 || _setmode(1, _O_BINARY) < 0) return false;
+  HANDLE job = CreateJobObjectW(nullptr, nullptr);
+  if (!job) return false;
+  JOBOBJECT_EXTENDED_LIMIT_INFORMATION info{};
+  info.BasicLimitInformation.LimitFlags = JOB_OBJECT_LIMIT_PROCESS_MEMORY | JOB_OBJECT_LIMIT_PROCESS_TIME |
+                                          JOB_OBJECT_LIMIT_ACTIVE_PROCESS |
+                                          JOB_OBJECT_LIMIT_DIE_ON_UNHANDLED_EXCEPTION;
+  info.BasicLimitInformation.PerProcessUserTimeLimit.QuadPart = cpu_seconds * 10'000'000LL;  // 100 ns units
+  info.BasicLimitInformation.ActiveProcessLimit = 1;
+  info.ProcessMemoryLimit = static_cast<SIZE_T>(memory_mb) * 1024 * 1024;
+  return SetInformationJobObject(job, JobObjectExtendedLimitInformation, &info, sizeof info) &&
+         AssignProcessToJobObject(job, GetCurrentProcess());
+}
+#else
+constexpr const char* kNull = "/dev/null";
+
 void limit(int resource, rlim_t value) {
   rlimit wanted{value, value};
   // macOS does not enforce RLIMIT_AS and refuses to set it; Linux enforces all four. The
   // parent's deadline and kill depend on none of them.
   (void)setrlimit(resource, &wanted);
 }
+
+bool confine(long cpu_seconds, long memory_mb) {
+  umask(077);
+  limit(RLIMIT_CORE, 0);  // a crash must not leave a dump of someone's pages on disk
+  limit(RLIMIT_NOFILE, 64);
+  limit(RLIMIT_CPU, static_cast<rlim_t>(cpu_seconds));
+  limit(RLIMIT_AS, static_cast<rlim_t>(memory_mb) * 1024 * 1024);
+  return true;
+}
+#endif
 
 long option(const std::string& value) {
   char* end = nullptr;
@@ -298,7 +343,7 @@ bool read_line(std::string& line) {
     }
     if (pending.size() > kMaxRequestLine) return false;
     char chunk[4096];
-    const ssize_t n = ::read(0, chunk, sizeof chunk);
+    const auto n = ::read(0, chunk, sizeof chunk);
     if (n < 0 && errno == EINTR) continue;
     if (n <= 0) return false;
     pending.append(chunk, static_cast<size_t>(n));
@@ -316,16 +361,12 @@ int main(int argc, char** argv) {
     else return 2;
   }
 
-  out_fd = dup(1);
-  const int quiet = open("/dev/null", O_RDWR);
+  if (!confine(cpu_seconds, memory_mb)) return 2;
+  out_fd = dup(1);  // after confine: the copy keeps the binary mode set there
+  const int quiet = open(kNull, O_RDWR);
   if (out_fd < 0 || quiet < 0) return 2;
   dup2(quiet, 1);
   dup2(quiet, 2);
-  umask(077);
-  limit(RLIMIT_CORE, 0);  // a crash must not leave a dump of someone's pages on disk
-  limit(RLIMIT_NOFILE, 64);
-  limit(RLIMIT_CPU, static_cast<rlim_t>(cpu_seconds));
-  limit(RLIMIT_AS, static_cast<rlim_t>(memory_mb) * 1024 * 1024);
 
   FPDF_LIBRARY_CONFIG config{};
   config.version = 2;

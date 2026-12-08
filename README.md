@@ -5,12 +5,10 @@ proses: `fsa --role face|speech|ocr`.
 
 ## Mencoba di Windows
 
-1. Buka tab **Actions** di repo ini, pilih run `ci` terbaru yang job **face package (Windows)**-nya
-   berhasil.
-2. Unduh artefak **fsa-face-windows-x64** (perlu login GitHub; disimpan 14 hari).
+1. Buka tab **Actions** di repo ini, pilih run `ci` terbaru yang job
+   **package (Windows - face, speech, OCR)**-nya menghasilkan artefak.
+2. Unduh artefak **fsa-windows-x64** (perlu login GitHub; disimpan 14 hari).
 3. Ekstrak, lalu ikuti `BACA-DULU.md` di dalamnya.
-
-Saat ini hanya layanan **Face** yang dipaketkan untuk Windows.
 
 ## Paket Linux (Ubuntu 24.04 x86_64)
 

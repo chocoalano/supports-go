@@ -2,7 +2,7 @@
 # The Linux x86_64 counterpart of scripts/build_native_helpers.sh: the speech-to-text and
 # text-to-speech helpers and the PDF worker, with the libraries each needs beside it.
 #
-#   FSA_SDKS=<folder of get_linux_sdks.sh> FSA_CT2=<prefix of build_ctranslate2_linux.sh> \
+#   FSA_SDKS=<folder of get_linux_sdks.sh> FSA_CT2=<prefix of build_ctranslate2_release.sh> \
 #     ./scripts/ci/build_helpers_linux.sh [stt|pdfium|tts|all] [output-dir]
 #
 # FSA_CT2 is needed only for stt. Needs: g++ nlohmann-json3-dev zlib1g-dev
@@ -23,7 +23,7 @@ flags=(-std=c++17 -O2 -Wall -Wextra -fstack-protector-strong -Wformat -Wformat-s
 beside=(-Wl,--disable-new-dtags -Wl,-rpath,'$ORIGIN' -Wl,-rpath-link,"$out")
 
 stt() {
-  local ct2="${FSA_CT2:?set FSA_CT2 to the prefix build_ctranslate2_linux.sh filled}"
+  local ct2="${FSA_CT2:?set FSA_CT2 to the prefix build_ctranslate2_release.sh filled}"
   # Under the name the loader asks for.
   cp -fL "$ct2/lib/libctranslate2.so.4" "$out/libctranslate2.so.4"
   cp -f "$sdks"/openblas/* "$sdks/ort/lib/libonnxruntime.so.1" "$out/"

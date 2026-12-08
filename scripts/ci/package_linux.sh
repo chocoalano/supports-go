@@ -2,7 +2,7 @@
 # Assemble the Linux x86_64 package: the service built against our OpenCV, the helpers, FFmpeg,
 # the libraries they load and their licences. Models are not in it (get-models.sh).
 #
-#   FSA_CT2=<prefix of build_ctranslate2_linux.sh> \
+#   FSA_CT2=<prefix of build_ctranslate2_release.sh> \
 #     ./scripts/ci/package_linux.sh <opencv-prefix> <ffmpeg-prefix> <sdks> <out-dir>
 #
 # bin/native must already hold the helpers (build_helpers_linux.sh). Needs: patchelf
@@ -44,11 +44,13 @@ cp -R packaging/linux/model-manifests "$pkg/model-manifests"
 chmod +x "$pkg"/*.sh
 
 cp -R "$sdks/licenses/." "$pkg/licenses/"
-cp "${FSA_CT2:?set FSA_CT2 to the prefix build_ctranslate2_linux.sh filled}"/licenses/* "$pkg/licenses/"
+cp "${FSA_CT2:?set FSA_CT2 to the prefix build_ctranslate2_release.sh filled}"/licenses/* "$pkg/licenses/"
 cp "$opencv"/licenses/* "$pkg/licenses/"
 cp "$ffmpeg/COPYING.LGPLv2.1" "$pkg/licenses/COPYING.ffmpeg-LGPLv2.1"
 cp "$ffmpeg/SOURCE.txt" "$pkg/licenses/SOURCE.ffmpeg.txt"
 cp third_party/pdfium/LICENSE "$pkg/licenses/LICENSE.pdfium"
+cp native/stt/third_party/pocketfft.LICENSE.md "$pkg/licenses/LICENSE.pocketfft.md"
+cp /usr/share/doc/nlohmann-json3-dev/copyright "$pkg/licenses/LICENSE.nlohmann-json"
 cp third_party/notices/*LICENSE* third_party/notices/*NOTICE* "$pkg/licenses/"
 cat > "$pkg/licenses/COMPONENTS.txt" <<'LIST'
 Third-party components in this package. This list is not a legal review.

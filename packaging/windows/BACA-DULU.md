@@ -1,26 +1,33 @@
-# Mencoba layanan Face di Windows 10/11 (64-bit)
+# Paket Windows: Face, Speech, dan OCR
 
-Paket ini hanya untuk layanan **Face** (verifikasi wajah dan liveness). Speech dan OCR belum
-tersedia untuk Windows.
+Untuk **Windows 10 (1903 atau lebih baru) / Windows 11, 64-bit**. Python tidak dibutuhkan.
 
 1. Ekstrak seluruh isi zip ke satu folder, misalnya `C:\fsa`.
-2. Buka PowerShell di folder itu.
-3. Jalankan:
+2. Khusus **Speech**: pasang *Microsoft Visual C++ Redistributable (x64)* jika belum ada. Gratis
+   dari Microsoft: <https://aka.ms/vs/17/release/vc_redist.x64.exe>
+3. Buka PowerShell di folder itu, lalu jalankan satu layanan (satu jendela PowerShell per layanan):
 
    ```powershell
-   powershell -ExecutionPolicy Bypass -File .\run-face.ps1 -AcceptModelLicenseRisk
+   powershell -ExecutionPolicy Bypass -File .\run.ps1 speech                          # port 8002
+   powershell -ExecutionPolicy Bypass -File .\run.ps1 ocr                             # port 8003
+   powershell -ExecutionPolicy Bypass -File .\run.ps1 face -AcceptModelLicenseRisk    # port 8001
    ```
 
-   Pada jalan pertama, dua file model (sekitar 39 MB) diunduh dari OpenCV Zoo dan diperiksa
-   checksum-nya.
-4. Buka `http://127.0.0.1:8001/demo` di browser, lalu tempel **API key** yang tercetak di
+   Pada jalan pertama, model layanan itu diunduh dan diperiksa checksum-nya (Face sekitar 39 MB,
+   Speech sekitar 650 MB).
+4. Buka `http://127.0.0.1:<port>/demo` di browser, lalu tempel **API key** yang tercetak di
    PowerShell.
 5. Berhenti dengan `Ctrl+C`.
 
-`-AcceptModelLicenseRisk` berarti Anda menyetujui pemakaian model yang ketentuan data latihnya
-belum terverifikasi. Itu bukan lisensi; keputusan untuk produksi adalah keputusan legal.
+`-AcceptModelLicenseRisk` berarti Anda menyetujui pemakaian model wajah yang ketentuan data
+latihnya belum terverifikasi. Itu bukan lisensi; keputusan untuk produksi adalah keputusan legal.
 
-Layanan hanya mendengarkan di `127.0.0.1`, jadi tidak bisa diakses dari komputer lain. Jangan
-membukanya ke jaringan tanpa reverse proxy TLS dan pengaturan produksi.
+## Sebelum dipakai di produksi
 
-Windows SmartScreen bisa memperingatkan karena `fsa.exe` tidak ditandatangani.
+* `run.ps1` hanya untuk mencoba. Layanan hanya mendengarkan di `127.0.0.1`. Jangan membukanya ke
+  jaringan tanpa reverse proxy TLS, API key tetap, dan batas beban yang sesuai kapasitas server.
+* Paket Windows tidak dibandingkan angka demi angka dengan layanan Python, tidak seperti paket
+  Linux. Uji dulu dengan data Anda sendiri.
+* Model suara berlisensi OpenRAIL-M (ada batasan pemakaian). Lisensi pustaka ada di folder
+  `licenses/`.
+* Windows SmartScreen bisa memperingatkan karena program tidak ditandatangani.

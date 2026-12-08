@@ -25,6 +25,11 @@
 
 #include "features.hpp"
 
+#ifdef _WIN32
+#include <fcntl.h>
+#include <io.h>
+#endif
+
 #include <algorithm>
 #include <chrono>
 #include <cmath>
@@ -33,6 +38,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <filesystem>
 #include <fstream>
 #include <map>
 #include <memory>
@@ -320,7 +326,8 @@ class SileroVad {
     opts.SetInterOpNumThreads(1);
     opts.DisableCpuMemArena();
     opts.SetLogSeverityLevel(4);
-    session_ = std::make_unique<Ort::Session>(env_, path.c_str(), opts);
+    // ONNX Runtime takes wide characters on Windows; filesystem::path gives each platform its own.
+    session_ = std::make_unique<Ort::Session>(env_, std::filesystem::path(path).c_str(), opts);
   }
 
   // faster_whisper.vad.SileroVADModel.__call__, including its in-place edit of the last row.
@@ -858,6 +865,11 @@ bool read_line(std::string& line, size_t cap) {
 }  // namespace
 
 int main(int argc, char** argv) {
+#ifdef _WIN32
+  // The pipes carry raw samples and exact bytes: no newline translation, no end-of-file at 0x1A.
+  _setmode(_fileno(stdin), _O_BINARY);
+  _setmode(_fileno(stdout), _O_BINARY);
+#endif
   EngineConfig cfg;
   for (int i = 1; i < argc; ++i) {
     std::string a = argv[i];

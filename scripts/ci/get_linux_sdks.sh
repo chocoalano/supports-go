@@ -7,7 +7,7 @@
 # OpenBLAS and PDFium are the very files the Python service installs on this platform (its
 # wheels), because the same library is what gives the same results. Nothing of Python itself is
 # used or shipped. CTranslate2 is not downloaded: its wheel links Intel MKL, so
-# build_ctranslate2_linux.sh builds it.
+# build_ctranslate2_release.sh builds it.
 set -euo pipefail
 
 dest="${1:?usage: get_linux_sdks.sh <dest>}"
@@ -31,6 +31,7 @@ fetch sherpa.tar.bz2 https://github.com/k2-fsa/sherpa-onnx/releases/download/v2.
 svml=https://raw.githubusercontent.com/numpy/SVML/32bf2a98420762a63ab418aaa0a7d6e17eb9627a
 fetch svml_z0_log10_s_la.s "$svml/linux/avx512/svml_z0_log10_s_la.s"
 fetch svml-LICENSE "$svml/LICENSE"
+fetch sherpa-LICENSE https://raw.githubusercontent.com/k2-fsa/sherpa-onnx/v2.0.3/LICENSE
 
 rm -rf "$dest"/{openblas,pdfium,ort,sherpa,svml,licenses}
 mkdir -p "$dest"/{openblas,pdfium,ort/{include,lib},sherpa,svml,licenses/{pdfium,openblas}}
@@ -56,5 +57,6 @@ tar -xjf "$work/sherpa.tar.bz2" -C "$dest/sherpa" --strip-components=1
 
 cp "$work/svml_z0_log10_s_la.s" "$dest/svml/"
 cp "$work/svml-LICENSE" "$dest/licenses/LICENSE.numpy-svml"
+cp "$work/sherpa-LICENSE" "$dest/licenses/LICENSE.sherpa-onnx"
 
 echo "native libraries in $dest"

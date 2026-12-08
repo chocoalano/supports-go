@@ -22,3 +22,5 @@ __pycache__/
 /.sdks/
 /.ffmpeg/
 /.ct2/
+/.tesseract/
+/.models/

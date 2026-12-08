@@ -89,9 +89,9 @@ jobs:
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: .ct2
-          key: ct2-ubuntu-24.04-${{ hashFiles('scripts/ci/build_ctranslate2_linux.sh', 'scripts/ci/linux_sdks.sha256') }}
+          key: ct2-ubuntu-24.04-${{ hashFiles('scripts/ci/build_ctranslate2_release.sh', 'scripts/ci/linux_sdks.sha256') }}
       - if: steps.ct2.outputs.cache-hit != 'true'
-        run: ./scripts/ci/run.sh ctranslate2 ./scripts/ci/build_ctranslate2_linux.sh "$PWD/.ct2"
+        run: ./scripts/ci/run.sh ctranslate2 ./scripts/ci/build_ctranslate2_release.sh "$PWD/.ct2"
       - if: steps.ct2.outputs.cache-hit != 'true'
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
@@ -131,9 +131,9 @@ jobs:
         run: ./scripts/ci/deskew_paths.sh "$PWD/.opencv"
 
   windows:
-    name: face package (Windows)
+    name: package (Windows - face, speech, OCR)
     runs-on: windows-2025
-    timeout-minutes: 120
+    timeout-minutes: 180
     defaults:
       run:
         shell: msys2 {0}
@@ -149,6 +149,15 @@ jobs:
             mingw-w64-ucrt-x86_64-gcc
             mingw-w64-ucrt-x86_64-cmake
             mingw-w64-ucrt-x86_64-ninja
+            mingw-w64-ucrt-x86_64-nasm
+            mingw-w64-ucrt-x86_64-pkgconf
+            mingw-w64-ucrt-x86_64-nlohmann-json
+            mingw-w64-ucrt-x86_64-zlib
+            mingw-w64-ucrt-x86_64-libpng
+            mingw-w64-ucrt-x86_64-lame
+            make
+            diffutils
+            unzip
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: go.mod
@@ -165,6 +174,56 @@ jobs:
         with:
           path: .opencv
           key: ${{ steps.opencv.outputs.cache-primary-key }}
+      - id: sdks
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .sdks
+          key: sdks-windows-${{ hashFiles('scripts/ci/get_windows_sdks.sh', 'scripts/ci/windows_sdks.sha256') }}
+      - if: steps.sdks.outputs.cache-hit != 'true'
+        run: ./scripts/ci/run.sh sdks ./scripts/ci/get_windows_sdks.sh "$PWD/.sdks"
+      - if: steps.sdks.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .sdks
+          key: ${{ steps.sdks.outputs.cache-primary-key }}
+      - id: ffmpeg
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .ffmpeg
+          key: ffmpeg-windows-ucrt64-${{ hashFiles('scripts/ci/build_ffmpeg.sh') }}
+      - if: steps.ffmpeg.outputs.cache-hit != 'true'
+        run: ./scripts/ci/run.sh ffmpeg ./scripts/ci/build_ffmpeg.sh "$PWD/.ffmpeg"
+      - if: steps.ffmpeg.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .ffmpeg
+          key: ${{ steps.ffmpeg.outputs.cache-primary-key }}
+      - id: ct2
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .ct2
+          key: ct2-windows-ucrt64-${{ hashFiles('scripts/ci/build_ctranslate2_release.sh', 'scripts/ci/linux_sdks.sha256') }}
+      - if: steps.ct2.outputs.cache-hit != 'true'
+        run: ./scripts/ci/run.sh ctranslate2 ./scripts/ci/build_ctranslate2_release.sh "$PWD/.ct2"
+      - if: steps.ct2.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .ct2
+          key: ${{ steps.ct2.outputs.cache-primary-key }}
+      - id: tesseract
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .tesseract
+          key: tesseract-windows-ucrt64-${{ hashFiles('scripts/ci/build_tesseract_windows.sh', 'scripts/ci/windows_sdks.sha256') }}
+      - if: steps.tesseract.outputs.cache-hit != 'true'
+        run: ./scripts/ci/run.sh tesseract ./scripts/ci/build_tesseract_windows.sh "$PWD/.tesseract"
+      - if: steps.tesseract.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .tesseract
+          key: ${{ steps.tesseract.outputs.cache-primary-key }}
+      - name: build the helpers
+        run: FSA_SDKS="$PWD/.sdks" FSA_CT2="$PWD/.ct2" ./scripts/ci/run.sh helpers ./scripts/ci/build_helpers_windows.sh dist/fsa-windows/native
       - name: build and package
         run: |
           . scripts/ci/opencv_env.sh "$PWD/.opencv"
@@ -173,13 +232,24 @@ jobs:
           ./scripts/ci/run.sh build go build -tags "$FSA_GO_TAGS" -trimpath \
             -ldflags "-s -w -X $module.Version=$(cat VERSION) -X $module.Commit=${GITHUB_SHA:0:12} -X $module.Date=$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
             -o dist/fsa-windows/fsa.exe ./cmd/fsa
-          ./scripts/ci/run.sh package ./scripts/ci/package_windows.sh dist/fsa-windows "$PWD/.opencv"
+          FSA_FFMPEG="$PWD/.ffmpeg" FSA_SDKS="$PWD/.sdks" FSA_CT2="$PWD/.ct2" FSA_TESSERACT="$PWD/.tesseract" \
+            ./scripts/ci/run.sh package ./scripts/ci/package_windows.sh dist/fsa-windows "$PWD/.opencv"
+      - id: models
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .models
+          key: models-windows-${{ hashFiles('packaging/linux/models.sha256', 'packaging/windows/get-models.ps1') }}
       - name: smoke test the package
         shell: pwsh
-        run: ./scripts/ci/smoke_windows.ps1 -Package dist/fsa-windows
+        run: ./scripts/ci/smoke_windows.ps1 -Package dist/fsa-windows -ModelCache "$PWD/.models"
+      - if: steps.models.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .models
+          key: ${{ steps.models.outputs.cache-primary-key }}
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: fsa-face-windows-x64
+          name: fsa-windows-x64
           path: dist/fsa-windows
           retention-days: 14
           if-no-files-found: error
@@ -189,7 +259,7 @@ jobs:
           ./scripts/ci/run.sh models ./scripts/ci/get_models.sh
           . scripts/ci/opencv_env.sh "$PWD/.opencv"
           ./scripts/ci/run.sh vet go vet -tags "$FSA_GO_TAGS" ./...
-          # Not internal/fields: its end-to-end test needs the PDF worker, which is not built for Windows.
+          # Not internal/fields: its end-to-end test replays recordings made with the Linux and macOS helpers.
           ./scripts/ci/run.sh test go test -tags "$FSA_GO_TAGS" -count=1 $(go list ./... | grep -v '/internal/fields$')
       - if: failure() && hashFiles('.opencv/**') != ''
         run: ./scripts/ci/deskew_paths.sh "$PWD/.opencv"

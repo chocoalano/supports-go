@@ -11,6 +11,11 @@
 #include <nlohmann/json.hpp>
 #include <sherpa-onnx/c-api/c-api.h>
 
+#ifdef _WIN32
+#include <fcntl.h>
+#include <io.h>
+#endif
+
 #include <algorithm>
 #include <cctype>
 #include <cmath>
@@ -174,6 +179,11 @@ int run_supertonic(const fs::path& model_dir, const std::string& voice, const st
 }  // namespace
 
 int main(int argc, char* argv[]) {
+#ifdef _WIN32
+  // stdout carries a WAV file: no newline translation.
+  _setmode(_fileno(stdin), _O_BINARY);
+  _setmode(_fileno(stdout), _O_BINARY);
+#endif
   std::string model_dir;
   int32_t num_threads = 2;
   std::string provider = "cpu";
