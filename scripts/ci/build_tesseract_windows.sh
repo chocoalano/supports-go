@@ -25,10 +25,12 @@ fetch tesseract.tar.gz https://github.com/tesseract-ocr/tesseract/archive/refs/t
 tar --force-local -xzf "$work/leptonica.tar.gz" -C "$work"
 tar --force-local -xzf "$work/tesseract.tar.gz" -C "$work"
 
-# See build_ctranslate2_release.sh for the assembler flag.
+# See build_ctranslate2_release.sh for the assembler flag and cstdint. gnu17: these C sources
+# were written before C23, which the newer GCC assumes.
 common=(-G Ninja -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=OFF -DSW_BUILD=OFF
   -DCMAKE_POLICY_VERSION_MINIMUM=3.5 -DCMAKE_INSTALL_LIBDIR=lib
-  -DCMAKE_C_FLAGS=-Wa,-muse-unaligned-vector-move -DCMAKE_CXX_FLAGS=-Wa,-muse-unaligned-vector-move)
+  "-DCMAKE_C_FLAGS=-std=gnu17 -Wa,-muse-unaligned-vector-move"
+  "-DCMAKE_CXX_FLAGS=-Wa,-muse-unaligned-vector-move -include cstdint")
 
 rm -rf "${prefix:?}"/{bin,include,lib,licenses}
 cmake "${common[@]}" -S "$work/leptonica-1.82.0" -B "$work/leptonica-build" -DBUILD_PROG=OFF \

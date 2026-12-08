@@ -28,9 +28,11 @@ case "$(uname -s)" in
 MINGW* | MSYS*)
   # GCC on Windows keeps the stack aligned to 16 bytes only (GCC bug 54412): an aligned AVX load
   # or store of a spilled value then faults. The assembler is told to use the unaligned forms.
+  # -include cstdint: these sources predate the newer GCC of MSYS2, whose headers no longer bring
+  # the fixed-width integer types in by themselves.
   generator=(-G Ninja)
-  onednn_flags="-Wa,-muse-unaligned-vector-move"
-  ct2_flags="$ct2_flags -Wa,-muse-unaligned-vector-move"
+  onednn_flags="-Wa,-muse-unaligned-vector-move -include cstdint"
+  ct2_flags="$ct2_flags -Wa,-muse-unaligned-vector-move -include cstdint"
   prefix="$(cygpath -m "$prefix")"
   work="$(cygpath -m "$work")"
   built="bin/libctranslate2.dll"
@@ -44,7 +46,7 @@ curl -fsSL --retry 3 -o "$work/onednn.tar.gz" \
 # --force-local: to tar, a Windows path's drive letter (D:/...) would otherwise name another host.
 tar --force-local -xzf "$work/onednn.tar.gz" -C "$work"
 cmake "${generator[@]}" -S "$work/oneDNN-$onednn_version" -B "$work/onednn-build" \
-  -DCMAKE_CXX_FLAGS="$onednn_flags" \
+  -DCMAKE_CXX_FLAGS="$onednn_flags" -DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
   -DCMAKE_BUILD_TYPE=Release -DONEDNN_LIBRARY_TYPE=STATIC -DONEDNN_BUILD_EXAMPLES=OFF \
   -DONEDNN_BUILD_TESTS=OFF -DONEDNN_ENABLE_WORKLOAD=INFERENCE \
   -DONEDNN_ENABLE_PRIMITIVE="CONVOLUTION;REORDER" -DONEDNN_BUILD_GRAPH=OFF \
